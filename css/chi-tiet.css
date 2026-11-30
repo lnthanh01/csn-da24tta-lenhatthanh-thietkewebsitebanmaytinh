@@ -1,0 +1,761 @@
+/* ==========================================================================
+   T-ZONE - CSS TRANG CHI TIẾT SẢN PHẨM (CHI-TIET.CSS)
+   ========================================================================== */
+
+/* BREADCRUMB (dùng chung định dạng với trang danh sách) */
+.breadcrumb-section {
+    background: var(--white);
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.breadcrumb-list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+}
+
+.breadcrumb-list a:hover {
+    color: var(--primary);
+}
+
+.breadcrumb-separator {
+    color: #cbd5e1;
+    font-size: 11px;
+}
+
+.breadcrumb-current {
+    color: var(--text-primary);
+    font-weight: 600;
+}
+
+.detail-section {
+    padding-bottom: 60px;
+}
+
+/* TOP MAIN DETAIL WRAPPER */
+.detail-main-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 40px;
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 36px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 30px;
+}
+
+/* GALLERY CỘT TRÁI */
+.detail-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.main-image-container {
+    width: 100%;
+    height: 400px;
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.main-image-container img {
+    max-height: 100%;
+    width: 100%;
+    object-fit: contain;
+    transition: transform 0.3s ease;
+}
+
+.main-image-container:hover img {
+    transform: scale(1.05);
+}
+
+.thumbs-list {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.thumb-item {
+    width: 80px;
+    height: 80px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--border-color);
+    background: #f8fafc;
+    padding: 6px;
+    cursor: pointer;
+    transition: var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.thumb-item:hover,
+.thumb-item.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.2);
+}
+
+.thumb-item img {
+    max-height: 100%;
+    width: 100%;
+    object-fit: contain;
+}
+
+/* CHÍNH SÁCH BẢO HÀNH GẮN KÈM CỘT TRÁI */
+.warranty-commitments {
+    margin-top: 15px;
+    background: var(--gray-bg);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.warranty-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.warranty-item i {
+    color: var(--primary);
+    font-size: 16px;
+}
+
+/* THÔNG TIN CỘT PHẢI */
+.detail-info-col {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.detail-brand-badge {
+    display: inline-block;
+    color: var(--primary);
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.detail-title {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--text-primary);
+}
+
+.detail-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 13.5px;
+    flex-wrap: wrap;
+}
+
+.detail-stars {
+    color: #eab308;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.detail-sku {
+    color: var(--text-muted);
+}
+
+.detail-stock-status {
+    color: var(--success);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.detail-stock-status.low-stock {
+    color: var(--warning);
+}
+
+.detail-stock-status.out-of-stock {
+    color: var(--accent);
+}
+
+.btn-buy-primary:disabled,
+.btn-add-secondary:disabled,
+.qty-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+/* REAL REVIEWS SECTION */
+.reviews-summary-card {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 28px;
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    align-items: center;
+}
+
+.rating-big-score {
+    text-align: center;
+    padding-right: 20px;
+    border-right: 1px solid var(--border-color);
+}
+
+.score-num {
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--text-primary);
+    line-height: 1.1;
+}
+
+.score-num span {
+    font-size: 16px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.score-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+}
+
+.rating-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rating-bar-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 32px;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.rating-bar-track {
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.rating-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #f59e0b, #eab308);
+    border-radius: 999px;
+}
+
+.rating-bar-count {
+    text-align: right;
+    font-weight: 600;
+}
+
+.review-gate-notice {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    margin-bottom: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.review-gate-notice h4 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #1e3a8a;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.review-gate-notice p {
+    font-size: 13.5px;
+    color: #334155;
+}
+
+.review-form-card {
+    background: #f8fafc;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.review-form-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.review-form-head h4 {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.star-picker-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+}
+
+.star-picker {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.star-pick-btn {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 15px;
+    transition: var(--transition);
+}
+
+.star-pick-btn.active {
+    color: #eab308;
+    border-color: #fde047;
+    background: #fefce8;
+}
+
+.review-form-card textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-color);
+    font-size: 14px;
+    resize: vertical;
+    outline: none;
+}
+
+.review-form-card textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
+}
+
+.review-item-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+@media (max-width: 768px) {
+    .reviews-summary-card {
+        grid-template-columns: 1fr;
+    }
+    .rating-big-score {
+        border-right: none;
+        border-bottom: 1px solid var(--border-color);
+        padding-right: 0;
+        padding-bottom: 16px;
+    }
+}
+
+/* KHỐI GIÁ */
+.detail-price-box {
+    background: #f8fafc;
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    border: 1px dashed #cbd5e1;
+}
+
+.price-now {
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--accent);
+}
+
+.price-was {
+    font-size: 16px;
+    color: var(--text-muted);
+    text-decoration: line-through;
+}
+
+.discount-pill {
+    background: var(--accent);
+    color: var(--white);
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* CHỌN CẤU HÌNH RAM / SSD */
+.config-picker-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.config-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+}
+
+.config-chip {
+    padding: 8px 16px;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--white);
+    transition: var(--transition);
+}
+
+.config-chip:hover,
+.config-chip.active {
+    border-color: var(--primary);
+    color: var(--primary);
+    background: var(--primary-light);
+}
+
+/* HỘP QUÀ TẶNG KHUYẾN MÃI */
+.gifts-box {
+    border: 1px solid #ffd200;
+    background: #fffdf5;
+    border-radius: var(--radius-md);
+    padding: 16px;
+    position: relative;
+}
+
+.gifts-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #b45309;
+    margin-bottom: 10px;
+}
+
+.gifts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.gifts-list li {
+    font-size: 13.5px;
+    color: #451a03;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.gifts-list li i {
+    color: var(--accent);
+    margin-top: 3px;
+}
+
+/* SỐ LƯỢNG VÀ NÚT MUA */
+.detail-actions-row {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.qty-control {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--white);
+}
+
+.qty-btn {
+    width: 38px;
+    height: 44px;
+    border: none;
+    background: var(--gray-bg);
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.qty-btn:hover {
+    background: #e2e8f0;
+}
+
+.qty-input {
+    width: 48px;
+    height: 44px;
+    border: none;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    outline: none;
+}
+
+.btn-buy-primary {
+    flex: 1;
+    min-width: 180px;
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--accent) 0%, #ff5252 100%);
+    color: var(--white);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(255, 51, 102, 0.35);
+    transition: var(--transition);
+    text-align: center;
+}
+
+.btn-buy-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 51, 102, 0.45);
+}
+
+.btn-add-secondary {
+    padding: 13px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: var(--radius-md);
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 2px solid var(--primary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.btn-add-secondary:hover {
+    background: var(--primary);
+    color: var(--white);
+    transform: translateY(-2px);
+}
+
+/* TABS NỘI DUNG CHI TIẾT & BẢNG THÔNG SỐ */
+.detail-tabs-section {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--border-color);
+    padding: 30px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 40px;
+}
+
+.tabs-nav {
+    display: flex;
+    gap: 20px;
+    border-bottom: 2px solid var(--border-color);
+    margin-bottom: 24px;
+}
+
+.tab-nav-btn {
+    padding: 12px 10px;
+    background: none;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    position: relative;
+    transition: var(--transition);
+}
+
+.tab-nav-btn.active {
+    color: var(--primary);
+}
+
+.tab-nav-btn.active::after {
+    content: '';
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--primary);
+    border-radius: 2px;
+}
+
+/* SPECS TABLE */
+.specs-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.specs-table tr {
+    border-bottom: 1px solid var(--border-color);
+}
+
+.specs-table tr:nth-child(even) {
+    background-color: #f8fafc;
+}
+
+.specs-table td {
+    padding: 12px 16px;
+    font-size: 14px;
+}
+
+.spec-label {
+    width: 250px;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.spec-val {
+    color: var(--text-secondary);
+}
+
+/* DESC CONTENT */
+.desc-content-box {
+    line-height: 1.8;
+    color: var(--text-secondary);
+    font-size: 15px;
+}
+
+.desc-content-box p {
+    margin-bottom: 16px;
+}
+
+.desc-content-box h4 {
+    color: var(--text-primary);
+    font-size: 18px;
+    margin: 20px 0 10px;
+}
+
+.desc-content-box ul {
+    list-style: disc;
+    padding-left: 20px;
+    margin-bottom: 20px;
+}
+
+.desc-content-box li {
+    margin-bottom: 8px;
+}
+
+/* REVIEWS SECTION */
+.reviews-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.review-item {
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 16px;
+}
+
+.review-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.review-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.review-author {
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.review-text {
+    font-size: 14px;
+    color: var(--text-secondary);
+}
+
+/* SẢN PHẨM LIÊN QUAN */
+.related-section {
+    margin-top: 40px;
+}
+
+.related-section h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 20px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .detail-main-wrapper {
+        grid-template-columns: 1fr;
+    }
+    .main-image-container {
+        height: 320px;
+    }
+}
+
+@media (max-width: 576px) {
+    .detail-main-wrapper {
+        padding: 20px;
+    }
+    .warranty-commitments {
+        grid-template-columns: 1fr;
+    }
+    .detail-actions-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .spec-label {
+        width: 140px;
+    }
+}

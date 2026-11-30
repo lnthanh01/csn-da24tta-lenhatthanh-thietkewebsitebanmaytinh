@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thanh Toán Quét Mã QR ACB - T-ZONE</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+
+    <!-- FONT AWESOME ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS CHÍNH & CSS TRANG CON -->
+    <link rel="stylesheet" href="../css/style-index.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+    <!-- ==================== MAIN HEADER ==================== -->
+    <header class="header-main">
+        <div class="container header-wrapper">
+            <a href="../index.html" class="logo-link" title="T-ZONE - Thế giới máy tính &amp; Laptop">
+                <img src="../assets/logo.png" alt="T-ZONE Logo" class="site-logo">
+            </a>
+
+            <div class="header-search">
+                <form class="header-search-form" action="san-pham.html" method="GET">
+                    <input type="text" name="search" placeholder="Bạn cần tìm Laptop, PC Gaming hay Linh kiện gì hôm nay?..." required>
+                    <button type="submit" title="Tìm kiếm">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="header-actions">
+                <a href="tel:0369418837" class="action-item" title="Gọi hotline tư vấn miễn phí">
+                    <div class="action-icon"><i class="fa-solid fa-phone-volume"></i></div>
+                    <div class="action-text">
+                        <span>Hotline 24/7</span>
+                        <span>0369 418 837</span>
+                    </div>
+                </a>
+
+                <a href="gio-hang.html" class="action-item" title="Giỏ hàng của bạn">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge">0</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span class="cart-label-view">Xem giỏ</span>
+                    </div>
+                </a>
+
+                <div id="header-user-action"></div>
+
+                <button class="mobile-menu-toggle" aria-label="Mở menu di động">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <div class="container">
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+                    <li><a href="san-pham.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Tất cả sản phẩm</a></li>
+                    <li><a href="gioi-thieu.html" class="nav-link"><i class="fa-solid fa-building"></i> Giới thiệu</a></li>
+                    <li><a href="lien-he.html" class="nav-link"><i class="fa-solid fa-envelope"></i> Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== BREADCRUMB ==================== -->
+    <div class="breadcrumb-section">
+        <div class="container">
+            <div class="breadcrumb-list">
+                <a href="../index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <span class="breadcrumb-separator"><i class="fa-solid fa-chevron-right"></i></span>
+                <a href="gio-hang.html">Giỏ hàng &amp; Thanh toán</a>
+                <span class="breadcrumb-separator"><i class="fa-solid fa-chevron-right"></i></span>
+                <span class="breadcrumb-current">Quét mã QR chuyển khoản ACB</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN QR PAYMENT ==================== -->
+    <main class="container page-section" id="qr-payment-page-wrapper">
+        <h1 class="page-heading">
+            <i class="fa-solid fa-qrcode" style="color: var(--primary);"></i>
+            THANH TOÁN CHUYỂN KHOẢN QR NGÂN HÀNG ACB
+        </h1>
+
+        <div id="qr-payment-root">
+            <!-- Rendered dynamically by js/qr-payment.js -->
+        </div>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <!-- COL 1: ABOUT -->
+            <div class="footer-col footer-about">
+                <img src="../assets/logo.png" alt="T-ZONE" style="height: 44px; margin-bottom: 16px; border-radius: 6px;">
+                <p>
+                    T-ZONE - Hệ thống bán lẻ máy tính, laptop gaming, linh kiện điện tử và thiết bị công nghệ chính hãng hàng đầu Việt Nam. Cam kết dịch vụ tận tâm và hậu mãi vượt trội.
+                </p>
+                <ul class="footer-contact-list">
+                    <li><i class="fa-solid fa-location-dot"></i> Showroom : P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh</li>
+                    <li><i class="fa-solid fa-phone"></i> Hotline bán hàng: 0369 418 837</li>
+                    <li><i class="fa-solid fa-envelope"></i> Email: lenhatthanh2k9@gmail.com</li>
+                </ul>
+            </div>
+
+            <!-- COL 2: SẢN PHẨM -->
+            <div class="footer-col">
+                <h3>Danh Mục Sản Phẩm</h3>
+                <ul class="footer-links">
+                    <li><a href="san-pham.html?category=laptop">Laptop (Gaming, Văn phòng, AI)</a></li>
+                    <li><a href="san-pham.html?category=pc">PC Theo Phân Khúc</a></li>
+                    <li><a href="san-pham.html?category=linh-kien">Linh Kiện PC (CPU, Main, RAM, VGA)</a></li>
+                    <li><a href="san-pham.html?category=phu-kien">Phụ Kiện (Màn hình, Phím, Chuột, Máy in)</a></li>
+                    <li><a href="san-pham.html">Khuyến Mãi &amp; Giảm Giá</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 3: CHÍNH SÁCH -->
+            <div class="footer-col">
+                <h3>Chính Sách &amp; Hỗ Trợ</h3>
+                <ul class="footer-links">
+                    <li><a href="lien-he.html">Chính Sách Bảo Hành Tận Nơi</a></li>
+                    <li><a href="lien-he.html">Chính Sách Đổi Trả 30 Ngày</a></li>
+                    <li><a href="gio-hang.html">Hướng Dẫn Mua Hàng &amp; Thanh Toán</a></li>
+                    <li><a href="lien-he.html">Hướng Dẫn Trả Góp 0% Lãi Suất</a></li>
+                    <li><a href="gioi-thieu.html">Giới Thiệu Về T-ZONE</a></li>
+                    <li><a href="lien-he.html">Góp Ý &amp; Khiếu Nại Dịch Vụ</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 4: NEWSLETTER & THANH TOÁN -->
+            <div class="footer-col">
+                <h3>Đăng Ký Nhận Tin</h3>
+                <p style="font-size: 13.5px; color: #94a3b8;">Nhận ngay voucher giảm giá 500.000₫ cho đơn hàng công nghệ đầu tiên khi đăng ký email.</p>
+
+                <form class="newsletter-form" action="lien-he.html" method="GET">
+                    <input type="email" placeholder="Nhập địa chỉ email của bạn..." required>
+                    <button type="submit">Gửi</button>
+                </form>
+
+                <h3 style="margin-top: 24px; font-size: 15px;">Phương Thức Thanh Toán</h3>
+                <div class="payment-methods">
+                    <span class="payment-badge"><i class="fa-solid fa-money-bill-wave"></i> Tiền mặt COD</span>
+                    <span class="payment-badge"><i class="fa-solid fa-qrcode"></i> Chuyển khoản QR</span>
+                    <span class="payment-badge"><i class="fa-brands fa-cc-visa"></i> Visa / Master</span>
+                    <span class="payment-badge"><i class="fa-solid fa-percent"></i> Trả góp 0%</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="../js/data.js"></script>
+    <script src="../js/store.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/qr-payment.js"></script>
+</body>
+</html>

@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liên Hệ &amp; Hỗ Trợ - T-ZONE</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+
+    <!-- FONT AWESOME ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS CHÍNH & CSS TRANG CON -->
+    <link rel="stylesheet" href="../css/style-index.css">
+    <link rel="stylesheet" href="../css/pages.css">
+</head>
+<body>
+    <!-- ==================== MAIN HEADER ==================== -->
+    <header class="header-main">
+        <div class="container header-wrapper">
+            <a href="../index.html" class="logo-link" title="T-ZONE - Thế giới máy tính &amp; Laptop">
+                <img src="../assets/logo.png" alt="T-ZONE Logo" class="site-logo">
+            </a>
+
+            <div class="header-search">
+                <form class="header-search-form" action="san-pham.html" method="GET">
+                    <input type="text" name="search" placeholder="Bạn cần tìm Laptop, PC Gaming hay Linh kiện gì hôm nay?..." required>
+                    <button type="submit" title="Tìm kiếm">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+            </div>
+
+            <div class="header-actions">
+                <a href="tel:0369418837" class="action-item" title="Gọi hotline tư vấn miễn phí">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <div class="action-text">
+                        <span>Hotline 24/7</span>
+                        <span>0369 418 837</span>
+                    </div>
+                </a>
+
+                <a href="gio-hang.html" class="action-item" title="Giỏ hàng của bạn">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge">0</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span class="cart-label-view">Xem giỏ</span>
+                    </div>
+                </a>
+
+                <div id="header-user-action"></div>
+
+                <button class="mobile-menu-toggle" aria-label="Mở menu di động">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <nav class="header-nav">
+            <div class="container">
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+                    <li><a href="san-pham.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Tất cả sản phẩm</a></li>
+                    <li><a href="gioi-thieu.html" class="nav-link"><i class="fa-solid fa-building"></i> Giới thiệu</a></li>
+                    <li><a href="lien-he.html" class="nav-link active"><i class="fa-solid fa-envelope"></i> Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== BREADCRUMB ==================== -->
+    <div class="breadcrumb-section">
+        <div class="container">
+            <div class="breadcrumb-list">
+                <a href="../index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <span class="breadcrumb-separator"><i class="fa-solid fa-chevron-right"></i></span>
+                <span class="breadcrumb-current">Liên hệ &amp; Hỗ trợ khách hàng</span>
+            </div>
+        </div>
+    </div>
+
+    <main class="container page-section" id="contact-page-wrapper">
+        <!-- 1. BANNER (WIREFRAME SECTION 1) -->
+        <section class="contact-banner">
+            <div>
+                <span class="hero-tag" style="margin-bottom: 10px;">TRUNG TÂM CHĂM SÓC KHÁCH HÀNG 24/7</span>
+                <h1>LIÊN HỆ &amp; HỖ TRỢ KỸ THUẬT T-ZONE</h1>
+                <p>
+                    Đội ngũ kỹ thuật viên và chuyên viên tư vấn cấu hình luôn sẵn sàng giải đáp mọi thắc mắc về Build PC, bảo hành, trả góp 0% và hỗ trợ tài khoản khách hàng.
+                </p>
+            </div>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                <a href="tel:0369418837" class="btn btn-accent">
+                    <i class="fa-solid fa-phone-volume"></i> Gọi 0369 418 837 ngay
+                </a>
+                <a href="#contact-form-section" class="btn btn-outline" style="color:#fff;border-color:#fff;">
+                    <i class="fa-solid fa-paper-plane"></i> Gửi yêu cầu ngay
+                </a>
+            </div>
+        </section>
+
+        <!-- 2. THÔNG TIN LIÊN QUAN - 3 BOX (WIREFRAME SECTION 2) -->
+        <section class="contact-info-grid">
+            <div class="contact-info-card">
+                <div class="contact-info-icon"><i class="fa-solid fa-location-dot"></i></div>
+                <div>
+                    <h3>Hệ Thống Showroom</h3>
+                    <p style="margin-top:4px;"><strong>Showroom:</strong> P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh</p>
+                </div>
+            </div>
+
+            <div class="contact-info-card">
+                <div class="contact-info-icon"><i class="fa-solid fa-headset"></i></div>
+                <div>
+                    <h3>Hotline &amp; Email Hỗ Trợ</h3>
+                    <p><strong>Tổng đài CSKH:</strong> <a href="tel:0369418837">0369 418 837</a></p>
+                    <p style="margin-top:4px;"><strong>Email:</strong> <a href="mailto:lenhatthanh2k9@gmail.com">lenhatthanh2k9@gmail.com</a></p>
+                </div>
+            </div>
+
+            <div class="contact-info-card">
+                <div class="contact-info-icon"><i class="fa-solid fa-clock"></i></div>
+                <div>
+                    <h3>Thời Gian Làm Việc</h3>
+                    <p><strong>Thứ 2 – Chủ nhật:</strong> 08:00 – 21:00 (Làm việc cả ngày lễ)</p>
+                    <p style="margin-top:4px;">Hỗ trợ kỹ thuật tận nơi &amp; cấp lại mật khẩu tài khoản nhanh chóng.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. FORM BIỂU MẪU YÊU CẦU & BẢN ĐỒ ĐỊA CHỈ CỬA HÀNG (WIREFRAME SECTION 3) -->
+        <section class="contact-main-grid" id="contact-form-section">
+            <!-- Left: Form biểu mẫu yêu cầu -->
+            <div class="page-card">
+                <h2 class="section-title" style="font-size: 21px; margin-bottom: 18px;">Gửi Biểu Mẫu Yêu Cầu Hỗ Trợ</h2>
+                <div id="contact-form-feedback"></div>
+
+                <form id="contact-request-form">
+                    <div class="tz-form-grid">
+                        <div class="tz-field">
+                            <label for="contact-name">Họ và tên (*)</label>
+                            <input type="text" id="contact-name" class="tz-input" placeholder="Nhập họ và tên của bạn" required minlength="2">
+                        </div>
+                        <div class="tz-field">
+                            <label for="contact-phone">Số điện thoại (*)</label>
+                            <input type="tel" id="contact-phone" class="tz-input" placeholder="0123456789" required pattern="[0-9]{10,11}" title="Nhập số điện thoại gồm 10 hoặc 11 chữ số">
+                        </div>
+                    </div>
+
+                    <div class="tz-form-grid">
+                        <div class="tz-field">
+                            <label for="contact-email">Email liên hệ (*)</label>
+                            <input type="email" id="contact-email" class="tz-input" placeholder="example@gmail.com" required>
+                        </div>
+                        <div class="tz-field">
+                            <label for="contact-topic">Chủ đề yêu cầu (*)</label>
+                            <select id="contact-topic" class="tz-select" required>
+                                <option value="">-- Chọn chủ đề --</option>
+                                <option value="tu-van">Tư vấn cấu hình Laptop / Build PC</option>
+                                <option value="bao-hanh">Hỗ trợ bảo hành / Đổi trả 30 ngày</option>
+                                <option value="tra-gop">Hướng dẫn mua trả góp 0%</option>
+                                <option value="tai-khoan">Hỗ trợ tài khoản / Cấp lại mật khẩu</option>
+                                <option value="gop-y">Góp ý &amp; Khiếu nại dịch vụ</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="tz-field">
+                        <label for="contact-message">Nội dung chi tiết (*)</label>
+                        <textarea id="contact-message" class="tz-textarea" rows="5" placeholder="Mô tả nhu cầu tư vấn cấu hình, mã đơn hàng cần hỗ trợ hoặc nội dung phản hồi..." required minlength="10"></textarea>
+                    </div>
+
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-paper-plane"></i> Gửi yêu cầu liên hệ
+                        </button>
+                        <button type="reset" class="btn btn-outline">
+                            <i class="fa-solid fa-rotate-left"></i> Nhập lại
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right: Bản đồ địa chỉ cửa hàng -->
+            <div class="page-card">
+                <h2 class="section-title" style="font-size: 21px; margin-bottom: 14px;">Bản Đồ Địa Chỉ Cửa Hàng</h2>
+
+                <div class="map-switcher-tabs">
+                    <button type="button" class="map-tab-btn active" data-branch="travinh">Showroom Trà Vinh</button>
+                </div>
+
+                <div class="map-frame-wrap">
+                    <iframe id="store-map-iframe" title="Bản đồ cửa hàng T-ZONE" loading="lazy"
+                        src="https://maps.google.com/maps?q=Nguyen%20Thien%20Thanh%20Tra%20Vinh&t=&z=15&ie=UTF8&iwloc=&output=embed">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. CÂU HỎI THƯỜNG GẶP (WIREFRAME SECTION 4) -->
+        <section class="page-card faq-card" id="faq-section">
+            <h2 class="section-title" style="font-size: 22px; margin-bottom: 18px;">Câu Hỏi Thường Gặp (FAQ)</h2>
+            <div class="faq-list" id="contact-faq-list">
+                <!-- Javascript renders FAQ accordion from FAQ_DATA -->
+            </div>
+        </section>
+
+        <!-- 5. CHÍNH SÁCH BẢO HÀNH (WIREFRAME SECTION 5) -->
+        <section class="page-card" id="warranty-policy">
+            <h2 class="section-title" style="font-size: 22px; margin-bottom: 18px;">Chính Sách Bảo Hành &amp; Đổi Trả Chính Hãng</h2>
+
+            <div class="warranty-policy-grid">
+                <div class="warranty-policy-box">
+                    <h4><i class="fa-solid fa-rotate-left"></i> Đổi Mới 30 Ngày</h4>
+                    <p>Áp dụng 1 đổi 1 ngay lập tức trong 30 ngày đầu tiên nếu sản phẩm phát sinh lỗi phần cứng từ nhà sản xuất.</p>
+                </div>
+                <div class="warranty-policy-box">
+                    <h4><i class="fa-solid fa-shield-halved"></i> Bảo Hành 12–36 Tháng</h4>
+                    <p>Toàn bộ Laptop, PC và linh kiện đều được bảo hành chính hãng theo đúng quy chuẩn của ASUS, Apple, Dell, Lenovo, MSI, Acer.</p>
+                </div>
+                <div class="warranty-policy-box">
+                    <h4><i class="fa-solid fa-screwdriver-wrench"></i> Hỗ Trợ Trọn Đời</h4>
+                    <p>Miễn phí vệ sinh tản nhiệt, tra keo tản nhiệt cao cấp và cài đặt phần mềm cơ bản trọn đời cho khách hàng T-ZONE.</p>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table class="specs-table" style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr style="background:#f1f5f9; border-bottom:2px solid var(--border-color);">
+                            <th style="padding:12px 16px; text-align:left; font-size:13.5px;">Hạng Mục Bảo Hành</th>
+                            <th style="padding:12px 16px; text-align:left; font-size:13.5px;">Thời Gian &amp; Quy Định Áp Dụng</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="border-bottom:1px solid var(--border-color);">
+                            <td style="padding:12px 16px; font-weight:700;">Laptop Gaming &amp; Văn phòng</td>
+                            <td style="padding:12px 16px; color:var(--text-secondary);">Bảo hành chính hãng 12–24 tháng, tiếp nhận bảo hành tận nơi tại TP.HCM &amp; Trà Vinh.</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid var(--border-color); background:#f8fafc;">
+                            <td style="padding:12px 16px; font-weight:700;">PC Gaming / Đồ Họa lắp ráp</td>
+                            <td style="padding:12px 16px; color:var(--text-secondary);">Bảo hành từng linh kiện chính hãng lên tới 36 tháng, hỗ trợ linh kiện thay thế tạm thời khi gửi hãng.</td>
+                        </tr>
+                        <tr style="border-bottom:1px solid var(--border-color);">
+                            <td style="padding:12px 16px; font-weight:700;">Màn hình &amp; Gaming Gear</td>
+                            <td style="padding:12px 16px; color:var(--text-secondary);">Kiểm tra điểm chết trước khi giao, bảo hành đổi mới theo chính sách từng hãng 12–36 tháng.</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:12px 16px; font-weight:700;">Điều kiện từ chối bảo hành</td>
+                            <td style="padding:12px 16px; color:var(--text-secondary);">Sản phẩm bị rơi vỡ biến dạng, vào chất lỏng, cháy nổ do nguồn điện hoặc tự ý tháo rách tem bảo hành.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <!-- COL 1: ABOUT -->
+            <div class="footer-col footer-about">
+                <img src="../assets/logo.png" alt="T-ZONE" style="height: 44px; margin-bottom: 16px; border-radius: 6px;">
+                <p>
+                    T-ZONE - Hệ thống bán lẻ máy tính, laptop gaming, linh kiện điện tử và thiết bị công nghệ chính hãng hàng đầu Việt Nam. Cam kết dịch vụ tận tâm và hậu mãi vượt trội.
+                </p>
+                <ul class="footer-contact-list">
+                    <li><i class="fa-solid fa-location-dot"></i> Showroom : P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh</li>
+                    <li><i class="fa-solid fa-phone"></i> Hotline bán hàng: 0369 418 837</li>
+                    <li><i class="fa-solid fa-envelope"></i> Email: lenhatthanh2k9@gmail.com</li>
+                </ul>
+            </div>
+
+            <!-- COL 2: SẢN PHẨM -->
+            <div class="footer-col">
+                <h3>Danh Mục Sản Phẩm</h3>
+                <ul class="footer-links">
+                    <li><a href="san-pham.html?category=laptop">Laptop (Gaming, Văn phòng, AI)</a></li>
+                    <li><a href="san-pham.html?category=pc">PC Theo Phân Khúc</a></li>
+                    <li><a href="san-pham.html?category=linh-kien">Linh Kiện PC (CPU, Main, RAM, VGA)</a></li>
+                    <li><a href="san-pham.html?category=phu-kien">Phụ Kiện (Màn hình, Phím, Chuột, Máy in)</a></li>
+                    <li><a href="san-pham.html">Khuyến Mãi &amp; Giảm Giá</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 3: CHÍNH SÁCH -->
+            <div class="footer-col">
+                <h3>Chính Sách &amp; Hỗ Trợ</h3>
+                <ul class="footer-links">
+                    <li><a href="lien-he.html">Chính Sách Bảo Hành Tận Nơi</a></li>
+                    <li><a href="lien-he.html">Chính Sách Đổi Trả 30 Ngày</a></li>
+                    <li><a href="gio-hang.html">Hướng Dẫn Mua Hàng &amp; Thanh Toán</a></li>
+                    <li><a href="lien-he.html">Hướng Dẫn Trả Góp 0% Lãi Suất</a></li>
+                    <li><a href="gioi-thieu.html">Giới Thiệu Về T-ZONE</a></li>
+                    <li><a href="lien-he.html">Góp Ý &amp; Khiếu Nại Dịch Vụ</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 4: NEWSLETTER & THANH TOÁN -->
+            <div class="footer-col">
+                <h3>Đăng Ký Nhận Tin</h3>
+                <p style="font-size: 13.5px; color: #94a3b8;">Nhận ngay voucher giảm giá 500.000₫ cho đơn hàng công nghệ đầu tiên khi đăng ký email.</p>
+
+                <form class="newsletter-form" action="lien-he.html" method="GET">
+                    <input type="email" placeholder="Nhập địa chỉ email của bạn..." required>
+                    <button type="submit">Gửi</button>
+                </form>
+
+                <h3 style="margin-top: 24px; font-size: 15px;">Phương Thức Thanh Toán</h3>
+                <div class="payment-methods">
+                    <span class="payment-badge"><i class="fa-solid fa-money-bill-wave"></i> Tiền mặt COD</span>
+                    <span class="payment-badge"><i class="fa-solid fa-qrcode"></i> Chuyển khoản QR</span>
+                    <span class="payment-badge"><i class="fa-brands fa-cc-visa"></i> Visa / Master</span>
+                    <span class="payment-badge"><i class="fa-solid fa-percent"></i> Trả góp 0%</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="../js/data.js"></script>
+    <script src="../js/store.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/pages.js"></script>
+</body>
+</html>

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T-ZONE - Siêu Thị Máy Tính &amp; Laptop Gaming Hàng Đầu</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="assets/logo.png">
+
+    <!-- FONT AWESOME ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS CHÍNH -->
+    <link rel="stylesheet" href="css/style-index.css">
+</head>
+<body>
+    <!-- ==================== MAIN HEADER ==================== -->
+    <header class="header-main">
+        <div class="container header-wrapper">
+            <!-- LOGO -->
+            <a href="index.html" class="logo-link" title="T-ZONE - Thế giới máy tính &amp; Laptop">
+                <img src="assets/logo.png" alt="T-ZONE Logo" class="site-logo">
+            </a>
+
+            <!-- SEARCH BAR -->
+            <div class="header-search">
+                <form class="header-search-form" action="html/san-pham.html" method="GET">
+                    <input type="text" name="search" placeholder="Bạn cần tìm Laptop, PC Gaming hay Linh kiện gì hôm nay?..." required>
+                    <button type="submit" title="Tìm kiếm">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- HEADER ACTIONS -->
+            <div class="header-actions">
+                <!-- HOTLINE -->
+                <a href="tel:0369418837" class="action-item" title="Gọi hotline tư vấn miễn phí">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <div class="action-text">
+                        <span>Hotline 24/7</span>
+                        <span>0369 418 837</span>
+                    </div>
+                </a>
+
+                <!-- CART -->
+                <a href="html/gio-hang.html" class="action-item" title="Giỏ hàng của bạn">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge">0</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span class="cart-label-view">Xem giỏ</span>
+                    </div>
+                </a>
+
+                <!-- USER / LOGIN -->
+                <div id="header-user-action"></div>
+
+                <!-- MOBILE MENU TOGGLE -->
+                <button class="mobile-menu-toggle" aria-label="Mở menu di động">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- NAVIGATION MENU -->
+        <nav class="header-nav">
+            <div class="container">
+                <ul class="nav-menu">
+                    <li><a href="index.html" class="nav-link active"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+                    <li><a href="html/san-pham.html" class="nav-link"><i class="fa-solid fa-boxes-stacked"></i> Tất cả sản phẩm</a></li>
+                    <li><a href="html/gioi-thieu.html" class="nav-link"><i class="fa-solid fa-building"></i> Giới thiệu</a></li>
+                    <li><a href="html/lien-he.html" class="nav-link"><i class="fa-solid fa-envelope"></i> Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="hero-section">
+        <div class="container hero-grid">
+            <!-- MAIN SLIDE -->
+            <div class="hero-main-slide">
+                <img src="assets/image/banners/banner-hero.jpg" alt="T-ZONE Gaming Setup" class="hero-slide-bg">
+                <div class="hero-content">
+                    <span class="hero-tag">THẾ HỆ MỚI 2026</span>
+                    <h1 class="hero-title">Đỉnh Cao Sức Mạnh <span>PC &amp; Laptop AI</span></h1>
+                    <p class="hero-desc">
+                        Trang bị vi xử lý Intel Core Gen 14, AMD Ryzen Zen 4 và GPU NVIDIA GeForce RTX 40 Series. Trải nghiệm chiến game 4K mượt mà vượt trội!
+                    </p>
+                    <div class="hero-btns">
+                        <a href="html/san-pham.html" class="btn btn-primary">
+                            <i class="fa-solid fa-cart-shopping"></i> Khám phá ngay
+                        </a>
+                        <a href="html/san-pham.html?category=pc" class="btn btn-outline" style="color: #fff; border-color: #fff;">
+                            <i class="fa-solid fa-screwdriver-wrench"></i> Xây dựng cấu hình PC
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SIDE BANNERS -->
+            <div class="hero-side-banners">
+                <div class="side-banner-card">
+                    <img src="assets/image/banners/banner-promo1.jpg" alt="Khuyến mãi Laptop Gaming" class="side-banner-bg">
+                    <div class="side-banner-content">
+                        <h4>Laptop Gaming Giảm Sốc</h4>
+                        <p>Tặng trọn bộ Balo Gaming + Chuột không dây cao cấp</p>
+                        <a href="html/san-pham.html?category=laptop&sub=laptop-gaming">Xem ưu đãi <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+
+                <div class="side-banner-card">
+                    <img src="assets/image/banners/banner-promo2.jpg" alt="Khuyến mãi Build PC" class="side-banner-bg">
+                    <div class="side-banner-content">
+                        <h4>Build PC Chuyên Nghiệp</h4>
+                        <p>Tặng ngay gói tản nhiệt nước AIO ARGB 360 trị giá 2.500.000₫</p>
+                        <a href="html/san-pham.html?category=pc">Nhận tư vấn <i class="fa-solid fa-arrow-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== COMMITMENTS / POLICY BAR ==================== -->
+    <section class="commitments-section">
+        <div class="container">
+            <div class="commitments-grid">
+                <div class="commitment-item">
+                    <div class="commitment-icon"><i class="fa-solid fa-certificate"></i></div>
+                    <div class="commitment-info">
+                        <h4>Chính Hãng 100%</h4>
+                        <p>Cam kết bồi hoàn 200% nếu phát hiện hàng giả</p>
+                    </div>
+                </div>
+
+                <div class="commitment-item">
+                    <div class="commitment-icon"><i class="fa-solid fa-truck-fast"></i></div>
+                    <div class="commitment-info">
+                        <h4>Giao Hàng Siêu Tốc</h4>
+                        <p>Miễn phí giao hàng toàn quốc, nội thành 2H</p>
+                    </div>
+                </div>
+
+                <div class="commitment-item">
+                    <div class="commitment-icon"><i class="fa-solid fa-wrench"></i></div>
+                    <div class="commitment-info">
+                        <h4>Bảo Hành Tận Nơi</h4>
+                        <p>Bảo hành chính hãng 24 tháng, 1 đổi 1 trong 30 ngày</p>
+                    </div>
+                </div>
+
+                <div class="commitment-item">
+                    <div class="commitment-icon"><i class="fa-solid fa-credit-card"></i></div>
+                    <div class="commitment-info">
+                        <h4>Trả Góp 0% Lãi Suất</h4>
+                        <p>Thủ tục xét duyệt online chỉ 5 phút qua CCCD</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== CATEGORIES SECTION ==================== -->
+    <section class="categories-section">
+        <div class="container">
+            <div class="section-title-wrap">
+                <h2 class="section-title">Danh Mục Sản Phẩm</h2>
+                <a href="html/san-pham.html" class="btn btn-outline" style="padding: 6px 16px; font-size: 13.5px;">
+                    Xem tất cả <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="categories-grid">
+                <div class="category-card">
+                    <a href="html/san-pham.html?category=laptop" class="category-card-head">
+                        <div class="category-icon-box">
+                            <i class="fa-solid fa-laptop"></i>
+                        </div>
+                        <div class="category-head-text">
+                            <div class="category-name">Laptop</div>
+                            <div class="category-count">Phân loại theo nhu cầu</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right category-arrow"></i>
+                    </a>
+                    <div class="category-sub-list">
+                        <a href="html/san-pham.html?category=laptop&sub=laptop-gaming" class="category-sub-item"><span>Laptop Gaming</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=laptop&sub=laptop-office" class="category-sub-item"><span>Laptop Văn Phòng</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=laptop&sub=laptop-ai" class="category-sub-item"><span>Laptop AI</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=laptop&sub=laptop-creator" class="category-sub-item"><span>Laptop Đồ Hoạ &amp; Creator</span><i class="fa-solid fa-angle-right"></i></a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <a href="html/san-pham.html?category=pc" class="category-card-head">
+                        <div class="category-icon-box">
+                            <i class="fa-solid fa-desktop"></i>
+                        </div>
+                        <div class="category-head-text">
+                            <div class="category-name">PC Theo Phân Khúc</div>
+                            <div class="category-count">Văn phòng tới Gaming &amp; AI</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right category-arrow"></i>
+                    </a>
+                    <div class="category-sub-list">
+                        <a href="html/san-pham.html?category=pc&sub=pc-office" class="category-sub-item"><span>PC Văn Phòng</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=pc&sub=pc-gaming-mid" class="category-sub-item"><span>PC Gaming Tầm Trung</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=pc&sub=pc-gaming-high" class="category-sub-item"><span>PC Gaming Cao Cấp</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=pc&sub=pc-workstation" class="category-sub-item"><span>PC Đồ Hoạ &amp; AI</span><i class="fa-solid fa-angle-right"></i></a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <a href="html/san-pham.html?category=linh-kien" class="category-card-head">
+                        <div class="category-icon-box">
+                            <i class="fa-solid fa-microchip"></i>
+                        </div>
+                        <div class="category-head-text">
+                            <div class="category-name">Linh Kiện PC</div>
+                            <div class="category-count">Chuẩn build máy lắp ráp</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right category-arrow"></i>
+                    </a>
+                    <div class="category-sub-list category-sub-list-compact">
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-cpu" class="category-sub-item"><span>CPU</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-main" class="category-sub-item"><span>Mainboard</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-ram" class="category-sub-item"><span>RAM</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-vga" class="category-sub-item"><span>Card đồ họa</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-ssd" class="category-sub-item"><span>Ổ cứng SSD</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-psu" class="category-sub-item"><span>Nguồn PSU</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=linh-kien&sub=lk-case" class="category-sub-item"><span>Thùng Case</span><i class="fa-solid fa-angle-right"></i></a>
+                    </div>
+                </div>
+
+                <div class="category-card">
+                    <a href="html/san-pham.html?category=phu-kien" class="category-card-head">
+                        <div class="category-icon-box">
+                            <i class="fa-solid fa-keyboard"></i>
+                        </div>
+                        <div class="category-head-text">
+                            <div class="category-name">Phụ Kiện</div>
+                            <div class="category-count">Thiết bị ngoại vi &amp; văn phòng</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right category-arrow"></i>
+                    </a>
+                    <div class="category-sub-list category-sub-list-compact">
+                        <a href="html/san-pham.html?category=phu-kien&sub=pk-man-hinh" class="category-sub-item"><span>Màn hình</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=phu-kien&sub=pk-ban-phim" class="category-sub-item"><span>Bàn phím</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=phu-kien&sub=pk-chuot" class="category-sub-item"><span>Chuột</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=phu-kien&sub=pk-tai-nghe" class="category-sub-item"><span>Tai nghe</span><i class="fa-solid fa-angle-right"></i></a>
+                        <a href="html/san-pham.html?category=phu-kien&sub=pk-may-in" class="category-sub-item"><span>Máy in</span><i class="fa-solid fa-angle-right"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FLASH SALE SECTION ==================== -->
+    <section class="container">
+        <div class="flash-sale-section">
+            <div class="flash-sale-header">
+                <div class="flash-title-wrap">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h2>HÀNG HOT SALE HÔM NAY</h2>
+                </div>
+
+                <div class="countdown-box">
+                    <span>Kết thúc trong:</span>
+                    <div class="timer-block" id="timer-hours">08</div>
+                    <span class="timer-separator">:</span>
+                    <div class="timer-block" id="timer-minutes">45</div>
+                    <span class="timer-separator">:</span>
+                    <div class="timer-block" id="timer-seconds">20</div>
+                </div>
+            </div>
+
+            <div class="products-grid" id="flash-sale-container">
+                <!-- Javascript renders 4 flash sale products -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FEATURED PRODUCTS SECTION ==================== -->
+    <section class="featured-products-section" style="padding: 20px 0 50px;">
+        <div class="container">
+            <div class="section-title-wrap">
+                <h2 class="section-title">Sản Phẩm Bán Chạy</h2>
+
+                <!-- TABS LỌC NHANH -->
+                <div class="index-tabs">
+                    <button type="button" class="index-tab-btn active" data-category="all">Tất cả</button>
+                    <button type="button" class="index-tab-btn" data-category="laptop">Laptop</button>
+                    <button type="button" class="index-tab-btn" data-category="pc">PC Theo Phân Khúc</button>
+                    <button type="button" class="index-tab-btn" data-category="linh-kien">Linh Kiện PC</button>
+                    <button type="button" class="index-tab-btn" data-category="phu-kien">Phụ Kiện</button>
+                </div>
+            </div>
+
+            <div class="products-grid" id="featured-products-container">
+                <!-- Javascript renders 8 featured products -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== PROMOTION STRIP BANNER ==================== -->
+    <section class="promo-strip-section">
+        <div class="container">
+            <div class="promo-banner">
+                <div class="promo-banner-content">
+                    <h2>XÂY DỰNG CẤU HÌNH PC THEO Ý BẠN</h2>
+                    <p>Đội ngũ kỹ thuật viên giàu kinh nghiệm tại T-ZONE sẵn sàng tư vấn, lắp ráp trọn gói, đi dây thẩm mỹ và cài đặt hệ điều hành bản quyền miễn phí.</p>
+                    <a href="html/san-pham.html?category=pc" class="btn btn-accent">
+                        <i class="fa-solid fa-desktop"></i> Xem các cấu hình PC
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TESTIMONIALS ==================== -->
+    <section class="testimonials-section">
+        <div class="container">
+            <div class="section-title-wrap">
+                <h2 class="section-title">Nhận Xét Đánh Giá Thực Tế Của Khách Hàng</h2>
+                <a href="html/gioi-thieu.html#customer-reviews" class="btn btn-outline" style="padding: 6px 16px; font-size: 13.5px;">
+                    Xem tất cả đánh giá <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="testimonials-grid" id="home-testimonials-container">
+                <!-- Javascript renders verified real customer reviews -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <!-- COL 1: ABOUT -->
+            <div class="footer-col footer-about">
+                <img src="assets/logo.png" alt="T-ZONE" style="height: 44px; margin-bottom: 16px; border-radius: 6px;">
+                <p>
+                    T-ZONE - Hệ thống bán lẻ máy tính, laptop gaming, linh kiện điện tử và thiết bị công nghệ chính hãng hàng đầu Việt Nam. Cam kết dịch vụ tận tâm và hậu mãi vượt trội.
+                </p>
+                <ul class="footer-contact-list">
+                    <li><i class="fa-solid fa-location-dot"></i> Showroom : P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh</li>
+                    <li><i class="fa-solid fa-phone"></i> Hotline bán hàng: 0369 418 837</li>
+                    <li><i class="fa-solid fa-envelope"></i> Email: lenhatthanh2k9@gmail.com</li>
+                </ul>
+            </div>
+
+            <!-- COL 2: SẢN PHẨM -->
+            <div class="footer-col">
+                <h3>Danh Mục Sản Phẩm</h3>
+                <ul class="footer-links">
+                    <li><a href="html/san-pham.html?category=laptop">Laptop (Gaming, Văn phòng, AI)</a></li>
+                    <li><a href="html/san-pham.html?category=pc">PC Theo Phân Khúc</a></li>
+                    <li><a href="html/san-pham.html?category=linh-kien">Linh Kiện PC (CPU, Main, RAM, VGA)</a></li>
+                    <li><a href="html/san-pham.html?category=phu-kien">Phụ Kiện (Màn hình, Phím, Chuột, Máy in)</a></li>
+                    <li><a href="html/san-pham.html">Khuyến Mãi &amp; Giảm Giá</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 3: CHÍNH SÁCH -->
+            <div class="footer-col">
+                <h3>Chính Sách &amp; Hỗ Trợ</h3>
+                <ul class="footer-links">
+                    <li><a href="html/lien-he.html">Chính Sách Bảo Hành Tận Nơi</a></li>
+                    <li><a href="html/lien-he.html">Chính Sách Đổi Trả 30 Ngày</a></li>
+                    <li><a href="html/gio-hang.html">Hướng Dẫn Mua Hàng &amp; Thanh Toán</a></li>
+                    <li><a href="html/lien-he.html">Hướng Dẫn Trả Góp 0% Lãi Suất</a></li>
+                    <li><a href="html/gioi-thieu.html">Giới Thiệu Về T-ZONE</a></li>
+                    <li><a href="html/lien-he.html">Góp Ý &amp; Khiếu Nại Dịch Vụ</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 4: NEWSLETTER & THANH TOÁN -->
+            <div class="footer-col">
+                <h3>Đăng Ký Nhận Tin</h3>
+                <p style="font-size: 13.5px; color: #94a3b8;">Nhận ngay voucher giảm giá 500.000₫ cho đơn hàng công nghệ đầu tiên khi đăng ký email.</p>
+
+                <form class="newsletter-form" action="html/lien-he.html" method="GET">
+                    <input type="email" placeholder="Nhập địa chỉ email của bạn..." required>
+                    <button type="submit">Gửi</button>
+                </form>
+
+                <h3 style="margin-top: 24px; font-size: 15px;">Phương Thức Thanh Toán</h3>
+                <div class="payment-methods">
+                    <span class="payment-badge"><i class="fa-solid fa-money-bill-wave"></i> Tiền mặt COD</span>
+                    <span class="payment-badge"><i class="fa-solid fa-qrcode"></i> Chuyển khoản QR</span>
+                    <span class="payment-badge"><i class="fa-brands fa-cc-visa"></i> Visa / Master</span>
+                    <span class="payment-badge"><i class="fa-solid fa-percent"></i> Trả góp 0%</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh Sách Sản Phẩm - T-ZONE</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+
+    <!-- FONT AWESOME ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS CHÍNH & CSS SẢN PHẨM -->
+    <link rel="stylesheet" href="../css/style-index.css">
+    <link rel="stylesheet" href="../css/san-pham.css">
+</head>
+<body>
+    <!-- ==================== MAIN HEADER ==================== -->
+    <header class="header-main">
+        <div class="container header-wrapper">
+            <!-- LOGO -->
+            <a href="../index.html" class="logo-link" title="T-ZONE - Thế giới máy tính &amp; Laptop">
+                <img src="../assets/logo.png" alt="T-ZONE Logo" class="site-logo">
+            </a>
+
+            <!-- SEARCH BAR -->
+            <div class="header-search">
+                <form class="header-search-form" action="san-pham.html" method="GET">
+                    <input type="text" name="search" placeholder="Bạn cần tìm Laptop, PC Gaming hay Linh kiện gì hôm nay?..." required>
+                    <button type="submit" title="Tìm kiếm">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- HEADER ACTIONS -->
+            <div class="header-actions">
+                <a href="tel:0369418837" class="action-item" title="Gọi hotline tư vấn miễn phí">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-phone-volume"></i>
+                    </div>
+                    <div class="action-text">
+                        <span>Hotline 24/7</span>
+                        <span>0369 418 837</span>
+                    </div>
+                </a>
+
+                <a href="gio-hang.html" class="action-item" title="Giỏ hàng của bạn">
+                    <div class="action-icon">
+                        <i class="fa-solid fa-cart-shopping"></i>
+                        <span class="cart-badge">0</span>
+                    </div>
+                    <div class="action-text">
+                        <span>Giỏ hàng</span>
+                        <span class="cart-label-view">Xem giỏ</span>
+                    </div>
+                </a>
+
+                <!-- USER / LOGIN -->
+                <div id="header-user-action"></div>
+
+                <button class="mobile-menu-toggle" aria-label="Mở menu di động">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- NAVIGATION MENU -->
+        <nav class="header-nav">
+            <div class="container">
+                <ul class="nav-menu">
+                    <li><a href="../index.html" class="nav-link"><i class="fa-solid fa-house"></i> Trang chủ</a></li>
+                    <li><a href="san-pham.html" class="nav-link active"><i class="fa-solid fa-boxes-stacked"></i> Tất cả sản phẩm</a></li>
+                    <li><a href="gioi-thieu.html" class="nav-link"><i class="fa-solid fa-building"></i> Giới thiệu</a></li>
+                    <li><a href="lien-he.html" class="nav-link"><i class="fa-solid fa-envelope"></i> Liên hệ</a></li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== BREADCRUMB ==================== -->
+    <div class="breadcrumb-section">
+        <div class="container">
+            <div class="breadcrumb-list">
+                <a href="../index.html"><i class="fa-solid fa-house"></i> Trang chủ</a>
+                <span class="breadcrumb-separator"><i class="fa-solid fa-chevron-right"></i></span>
+                <span class="breadcrumb-current" id="listing-breadcrumb-current">Danh sách sản phẩm</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN CONTENT & FILTER ==================== -->
+    <section class="container">
+        <!-- CATEGORY HERO BANNER -->
+        <div class="category-hero-banner">
+            <div class="category-hero-text">
+                <h1 id="listing-hero-title">Hệ Thống Sản Phẩm Máy Tính &amp; Laptop Chính Hãng</h1>
+                <p>Khám phá các dòng Laptop Gaming, PC Đồ Hoạ, Linh kiện máy tính nhập khẩu chính hãng với bảo hành 24 tháng tận nơi.</p>
+            </div>
+        </div>
+
+        <div class="product-page-layout">
+            <!-- ==================== FILTER SIDEBAR ==================== -->
+            <aside class="filter-sidebar">
+                <div class="filter-header">
+                    <h3><i class="fa-solid fa-sliders"></i> Bộ Lọc Tìm Kiếm</h3>
+                    <button type="button" class="btn-reset-filter" id="btn-reset-filters">Đặt lại</button>
+                </div>
+
+                <!-- 1. LỌC THEO DANH MỤC (PHÂN CẤP TRẬT TỰ) -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Danh Mục Sản Phẩm</h4>
+                    <div class="cat-tree-list" id="filter-category-tree">
+                        <label class="filter-label cat-tree-all">
+                            <input type="radio" name="filter-category" value="all" checked>
+                            <span>Tất cả sản phẩm</span>
+                        </label>
+
+                        <div class="cat-tree-group" data-tree-cat="laptop">
+                            <label class="filter-label cat-tree-parent">
+                                <input type="radio" name="filter-category" value="laptop">
+                                <span><i class="fa-solid fa-laptop"></i> Laptop</span>
+                            </label>
+                            <div class="cat-tree-children">
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="laptop-gaming"> Laptop Gaming</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="laptop-office"> Laptop Văn Phòng</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="laptop-ai"> Laptop AI</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="laptop-creator"> Laptop Đồ Hoạ / Creator</label>
+                            </div>
+                        </div>
+
+                        <div class="cat-tree-group" data-tree-cat="pc">
+                            <label class="filter-label cat-tree-parent">
+                                <input type="radio" name="filter-category" value="pc">
+                                <span><i class="fa-solid fa-desktop"></i> PC Theo Phân Khúc</span>
+                            </label>
+                            <div class="cat-tree-children">
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pc-office"> PC Văn Phòng</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pc-gaming-mid"> PC Gaming Tầm Trung</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pc-gaming-high"> PC Gaming Cao Cấp</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pc-workstation"> PC Đồ Hoạ &amp; AI</label>
+                            </div>
+                        </div>
+
+                        <div class="cat-tree-group" data-tree-cat="linh-kien">
+                            <label class="filter-label cat-tree-parent">
+                                <input type="radio" name="filter-category" value="linh-kien">
+                                <span><i class="fa-solid fa-microchip"></i> Linh Kiện PC</span>
+                            </label>
+                            <div class="cat-tree-children">
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-cpu"> CPU - Vi xử lý</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-main"> Mainboard</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-ram"> RAM</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-vga"> Card đồ họa (VGA)</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-ssd"> Ổ cứng (SSD / HDD)</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-psu"> Nguồn máy tính (PSU)</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="lk-case"> Thùng Case (Vỏ máy)</label>
+                            </div>
+                        </div>
+
+                        <div class="cat-tree-group" data-tree-cat="phu-kien">
+                            <label class="filter-label cat-tree-parent">
+                                <input type="radio" name="filter-category" value="phu-kien">
+                                <span><i class="fa-solid fa-keyboard"></i> Phụ Kiện</span>
+                            </label>
+                            <div class="cat-tree-children">
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pk-man-hinh"> Màn hình</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pk-ban-phim"> Bàn phím</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pk-chuot"> Chuột máy tính</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pk-tai-nghe"> Tai nghe</label>
+                                <label class="cat-tree-child"><input type="radio" name="filter-sub" value="pk-may-in"> Máy in</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. LỌC THEO LINH KIỆN / CẤU HÌNH -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Linh Kiện &amp; Cấu Hình</h4>
+                    <div class="filter-options-list">
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="all" checked> Tất cả cấu hình / linh kiện
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="cpu-intel"> CPU Intel Core / Ultra
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="cpu-amd"> CPU AMD Ryzen
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="cpu-apple"> Chip Apple M3 Pro
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="mainboard"> Mainboard Z790 / B760
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="ram"> RAM DDR5 / RGB
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="gpu-rtx"> Card đồ họa RTX 40 Series
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="ssd"> Ổ cứng SSD NVMe
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="psu"> Nguồn máy tính 80+ Gold
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="man-hinh"> Màn hình Gaming OLED
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="ban-phim"> Bàn phím cơ
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="chuot"> Chuột Gaming
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="tai-nghe"> Tai nghe Gaming
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-component" value="may-in"> Máy in Laser
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 3. LỌC THEO THƯƠNG HIỆU -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Thương Hiệu</h4>
+                    <div class="filter-options-list">
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="all" checked> Tất cả thương hiệu
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="ASUS"> ASUS ROG / Zenbook
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Apple"> Apple MacBook
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Dell"> Dell XPS
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Lenovo"> Lenovo Legion
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Acer"> Acer Nitro
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="MSI"> MSI Gaming
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="HP"> HP Envy
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Logitech"> Logitech Gaming
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="AKKO"> Bàn phím AKKO
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="HyperX"> Tai nghe HyperX
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Intel"> CPU Intel
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Corsair"> Corsair (RAM / PSU)
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Samsung"> Samsung SSD
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Brother"> Máy in Brother
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4. LỌC THEO KHOẢNG GIÁ -->
+                <div class="filter-group">
+                    <h4 class="filter-title">Mức Giá</h4>
+                    <div class="filter-options-list">
+                        <label class="filter-label">
+                            <input type="radio" name="filter-price" value="all" checked> Tất cả mức giá
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-price" value="under-15m"> Dưới 15 triệu
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-price" value="15m-25m"> Từ 15 - 25 triệu
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-price" value="25m-40m"> Từ 25 - 40 triệu
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-price" value="over-40m"> Trên 40 triệu (Cao cấp)
+                        </label>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- ==================== MAIN PRODUCT LISTING ==================== -->
+            <main class="product-main-content">
+                <!-- TOOLBAR -->
+                <div class="product-toolbar">
+                    <div class="toolbar-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="filter-search-input" placeholder="Lọc theo tên, cấu hình...">
+                    </div>
+
+                    <div class="toolbar-right">
+                        <span class="product-count-display" id="product-count-display">Đang tải...</span>
+
+                        <div class="sort-group">
+                            <label for="filter-sort-select">Sắp xếp:</label>
+                            <select id="filter-sort-select" class="sort-select">
+                                <option value="default">Mặc định</option>
+                                <option value="price-asc">Giá: Thấp đến Cao</option>
+                                <option value="price-desc">Giá: Cao đến Thấp</option>
+                                <option value="rating-desc">Đánh giá cao nhất</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- QUICK SUB-CATEGORY PILLS BAR -->
+                <div class="subcat-quick-bar" id="listing-subcat-bar"></div>
+
+                <!-- PRODUCT GRID CONTAINER -->
+                <div class="products-grid" id="products-listing-container">
+                    <!-- Javascript renders products dynamically -->
+                </div>
+            </main>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <!-- COL 1: ABOUT -->
+            <div class="footer-col footer-about">
+                <img src="../assets/logo.png" alt="T-ZONE" style="height: 44px; margin-bottom: 16px; border-radius: 6px;">
+                <p>
+                    T-ZONE - Hệ thống bán lẻ máy tính, laptop gaming, linh kiện điện tử và thiết bị công nghệ chính hãng hàng đầu Việt Nam. Cam kết dịch vụ tận tâm và hậu mãi vượt trội.
+                </p>
+                <ul class="footer-contact-list">
+                    <li><i class="fa-solid fa-location-dot"></i> Showroom : P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh</li>
+                    <li><i class="fa-solid fa-phone"></i> Hotline bán hàng: 0369 418 837</li>
+                    <li><i class="fa-solid fa-envelope"></i> Email: lenhatthanh2k9@gmail.com</li>
+                </ul>
+            </div>
+
+            <!-- COL 2: SẢN PHẨM -->
+            <div class="footer-col">
+                <h3>Danh Mục Sản Phẩm</h3>
+                <ul class="footer-links">
+                    <li><a href="san-pham.html?category=laptop">Laptop (Gaming, Văn phòng, AI)</a></li>
+                    <li><a href="san-pham.html?category=pc">PC Theo Phân Khúc</a></li>
+                    <li><a href="san-pham.html?category=linh-kien">Linh Kiện PC (CPU, Main, RAM, VGA)</a></li>
+                    <li><a href="san-pham.html?category=phu-kien">Phụ Kiện (Màn hình, Phím, Chuột, Máy in)</a></li>
+                    <li><a href="san-pham.html">Khuyến Mãi &amp; Giảm Giá</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 3: CHÍNH SÁCH -->
+            <div class="footer-col">
+                <h3>Chính Sách &amp; Hỗ Trợ</h3>
+                <ul class="footer-links">
+                    <li><a href="lien-he.html">Chính Sách Bảo Hành Tận Nơi</a></li>
+                    <li><a href="lien-he.html">Chính Sách Đổi Trả 30 Ngày</a></li>
+                    <li><a href="gio-hang.html">Hướng Dẫn Mua Hàng &amp; Thanh Toán</a></li>
+                    <li><a href="lien-he.html">Hướng Dẫn Trả Góp 0% Lãi Suất</a></li>
+                    <li><a href="gioi-thieu.html">Giới Thiệu Về T-ZONE</a></li>
+                    <li><a href="lien-he.html">Góp Ý &amp; Khiếu Nại Dịch Vụ</a></li>
+                </ul>
+            </div>
+
+            <!-- COL 4: NEWSLETTER & THANH TOÁN -->
+            <div class="footer-col">
+                <h3>Đăng Ký Nhận Tin</h3>
+                <p style="font-size: 13.5px; color: #94a3b8;">Nhận ngay voucher giảm giá 500.000₫ cho đơn hàng công nghệ đầu tiên khi đăng ký email.</p>
+
+                <form class="newsletter-form" action="lien-he.html" method="GET">
+                    <input type="email" placeholder="Nhập địa chỉ email của bạn..." required>
+                    <button type="submit">Gửi</button>
+                </form>
+
+                <h3 style="margin-top: 24px; font-size: 15px;">Phương Thức Thanh Toán</h3>
+                <div class="payment-methods">
+                    <span class="payment-badge"><i class="fa-solid fa-money-bill-wave"></i> Tiền mặt COD</span>
+                    <span class="payment-badge"><i class="fa-solid fa-qrcode"></i> Chuyển khoản QR</span>
+                    <span class="payment-badge"><i class="fa-brands fa-cc-visa"></i> Visa / Master</span>
+                    <span class="payment-badge"><i class="fa-solid fa-percent"></i> Trả góp 0%</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- SCRIPTS -->
+    <script src="../js/data.js"></script>
+    <script src="../js/store.js"></script>
+    <script src="../js/script.js"></script>
+</body>
+</html>

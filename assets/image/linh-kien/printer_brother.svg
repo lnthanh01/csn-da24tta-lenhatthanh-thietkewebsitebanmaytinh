@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="80" r="140" fill="#2563eb" opacity="0.12"/>
+  <circle cx="90" cy="390" r="110" fill="#06b6d4" opacity="0.1"/>
+  <rect x="44" y="34" width="170" height="32" rx="16" fill="url(#accent)"/>
+  <text x="129" y="55" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">MÁY IN VĂN PHÒNG</text>
+  <g transform="translate(300, 195)">
+    
+        <rect x="-115" y="-45" width="230" height="105" rx="12" fill="#334155" stroke="#38bdf8" stroke-width="3"/>
+        <rect x="-65" y="-85" width="130" height="45" rx="4" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+        <rect x="-70" y="38" width="140" height="44" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2"/>
+        <line x1="-45" y1="-65" x2="45" y2="-65" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+        <line x1="-45" y1="-52" x2="25" y2="-52" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="85" cy="-18" r="7" fill="#22c55e"/>
+      
+  </g>
+  <text x="300" y="365" font-family="Segoe UI, Arial, sans-serif" font-size="24" font-weight="800" fill="#ffffff" text-anchor="middle">Brother HL-L2366DW</text>
+  <text x="300" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#94a3b8" text-anchor="middle">In Laser 2 Mặt Tự Động • Kết Nối Wi-Fi • 30 Trang/Phút</text>
+</svg>

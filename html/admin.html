@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản Trị Hệ Thống &amp; Lợi Nhuận - T-ZONE</title>
+
+    <!-- FAVICON -->
+    <link rel="icon" type="image/png" href="../assets/logo.png">
+
+    <!-- FONT AWESOME ICONS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <!-- CSS CHÍNH & CSS ADMIN -->
+    <link rel="stylesheet" href="../css/style-index.css">
+    <link rel="stylesheet" href="../css/pages.css">
+    <link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="admin-body">
+    <div id="admin-root">
+        <!-- Rendered by js/admin.js (either Access Gate or Full Admin Dashboard) -->
+    </div>
+
+    <!-- MODAL THÊM / SỬA SẢN PHẨM & QUẢN LÝ BỘ ẢNH / ẢNH ĐẠI DIỆN -->
+    <div class="tz-modal-backdrop" id="admin-product-modal">
+        <div class="tz-modal-dialog" style="max-width: 820px;">
+            <div class="tz-modal-header">
+                <h3 id="admin-product-modal-title">Thêm Sản Phẩm Mới</h3>
+                <button type="button" class="tz-modal-close" data-close-modal="admin-product-modal" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="tz-modal-body" id="admin-product-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CHỌN ẢNH TỪ THƯ VIỆN CÓ SẴN -->
+    <div class="tz-modal-backdrop" id="admin-asset-picker-modal">
+        <div class="tz-modal-dialog" style="max-width: 720px;">
+            <div class="tz-modal-header">
+                <h3><i class="fa-regular fa-images" style="color: var(--primary);"></i> Chọn Ảnh Từ Kho Hình Ảnh T-ZONE</h3>
+                <button type="button" class="tz-modal-close" data-close-modal="admin-asset-picker-modal" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="tz-modal-body" id="admin-asset-picker-body"></div>
+        </div>
+    </div>
+
+    <!-- MODAL CẤP LẠI MẬT KHẨU (ADMIN ONLY RESET) -->
+    <div class="tz-modal-backdrop" id="admin-reset-pwd-modal">
+        <div class="tz-modal-dialog" style="max-width: 500px;">
+            <div class="tz-modal-header">
+                <h3><i class="fa-solid fa-key" style="color: var(--warning);"></i> Cấp Lại Mật Khẩu Người Dùng</h3>
+                <button type="button" class="tz-modal-close" data-close-modal="admin-reset-pwd-modal" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="tz-modal-body" id="admin-reset-pwd-body"></div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM CHI TIẾT ĐƠN HÀNG -->
+    <div class="tz-modal-backdrop" id="admin-order-modal">
+        <div class="tz-modal-dialog" style="max-width: 620px;">
+            <div class="tz-modal-header">
+                <h3 id="admin-order-modal-title">Chi Tiết Đơn Hàng</h3>
+                <button type="button" class="tz-modal-close" data-close-modal="admin-order-modal" aria-label="Đóng">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="tz-modal-body" id="admin-order-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script src="../js/data.js"></script>
+    <script src="../js/store.js"></script>
+    <script src="../js/script.js"></script>
+    <script src="../js/admin.js"></script>
+</body>
+</html>
