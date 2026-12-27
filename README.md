@@ -28,46 +28,76 @@ Dự án website bán lẻ máy tính, linh kiện PC và phụ kiện công ngh
 
 ```text
 webbanmaytinh/
-├── .env.example                # Mẫu biến môi trường (MySQL & Rate Limiting)
-├── .htaccess                   # Chặn truy cập .env, *.sql, database/ + Security Headers
-├── index.html                  # Trang chủ cửa hàng (Storefront)
-├── html/                       # 8 trang chức năng (san-pham, chi-tiet, gio-hang, thanh-toan-qr, dang-nhap, gioi-thieu, lien-he, admin)
-├── css/                        # 5 tệp CSS giao diện cửa hàng, chi tiết & quản trị (responsive 1280px & 390px)
-├── js/
-│   ├── data.js                 # Dữ liệu chuẩn hóa 65 SKU, danh mục & tài khoản/voucher mẫu
-│   ├── store.js                # Lớp lưu trữ cục bộ (localStorage fallback khi offline)
-│   ├── api-bridge.js           # Cầu nối REST API bất đồng bộ (fetch + CSRF + BroadcastChannel)
-│   ├── script.js               # Controller giao diện cửa hàng, lọc phân trang server-side & chi tiết SP
-│   ├── cart.js                 # Giỏ hàng, xác thực voucher & đặt hàng
-│   ├── qr-payment.js           # Sinh mã VietQR EMVCo (CRC-16 + SVG) & polling trạng thái 6 giây/lần
-│   ├── auth.js                 # Đăng nhập, đăng ký, đổi MK, yêu cầu cấp lại MK & lịch sử đơn hàng
-│   ├── pages.js                # Trang giới thiệu & biểu mẫu liên hệ
-│   └── admin.js                # Bảng điều khiển Quản trị 6 phân mục (Doanh thu, SP & Kho, Đơn hàng, Tài khoản, Đánh giá & Liên hệ, Cài đặt)
-├── api/                        # Backend PHP 8.3 + PDO (18 tệp)
-│   ├── .htaccess               # Chặn truy cập HTTP trực tiếp vào config/, helpers/, logs/
+├── .env                                   # Biến môi trường cục bộ (không đẩy lên Git)
+├── .env.example                           # Mẫu biến môi trường (MySQL & Rate Limiting)
+├── .gitignore                             # Danh sách tệp bỏ qua khi quản lý mã nguồn
+├── .htaccess                              # Chặn truy cập .env, *.sql, database/ + Security Headers
+├── README.md                              # Tài liệu hướng dẫn & tổng quan dự án
+├── index.html                             # Trang chủ cửa hàng (Storefront)
+├── html/                                  # 8 trang chức năng còn lại
+│   ├── san-pham.html                      # Danh mục, tìm kiếm, lọc & phân trang server-side
+│   ├── chi-tiet.html                      # Chi tiết sản phẩm, tùy chọn cấu hình & đánh giá
+│   ├── gio-hang.html                      # Giỏ hàng, áp mã giảm giá & đặt hàng
+│   ├── thanh-toan-qr.html                 # Thanh toán VietQR EMVCo SVG & polling 6 giây
+│   ├── dang-nhap.html                     # Đăng nhập, đăng ký, hồ sơ & lịch sử đơn hàng
+│   ├── gioi-thieu.html                    # Giới thiệu cửa hàng & chính sách
+│   ├── lien-he.html                       # Biểu mẫu liên hệ tư vấn / bảo hành
+│   └── admin.html                         # Bảng điều khiển Quản trị
+├── css/                                   # 5 tệp CSS (responsive 1280px & 390px)
+│   ├── style-index.css                    # Kiểu chung & trang chủ
+│   ├── san-pham.css                       # Trang danh mục & bộ lọc
+│   ├── chi-tiet.css                       # Trang chi tiết sản phẩm
+│   ├── pages.css                          # Giỏ hàng, VietQR, đăng nhập, giới thiệu, liên hệ
+│   └── admin.css                          # Giao diện bảng điều khiển quản trị
+├── js/                                    # 9 tệp JavaScript ES6+
+│   ├── data.js                            # Dữ liệu chuẩn hóa 65 SKU, danh mục, voucher & tài khoản mẫu
+│   ├── store.js                           # Lớp lưu trữ cục bộ (localStorage fallback khi offline)
+│   ├── api-bridge.js                      # Cầu nối REST API bất đồng bộ (fetch + CSRF + BroadcastChannel)
+│   ├── script.js                          # Controller cửa hàng, lọc phân trang server-side & chi tiết SP
+│   ├── cart.js                            # Giỏ hàng, xác thực voucher & đặt hàng
+│   ├── qr-payment.js                      # Sinh mã VietQR EMVCo (CRC-16 + SVG) & polling 6 giây/lần
+│   ├── auth.js                            # Đăng nhập, đăng ký, đổi MK, quên MK & lịch sử đơn hàng
+│   ├── pages.js                           # Trang giới thiệu & biểu mẫu liên hệ
+│   └── admin.js                           # Quản trị doanh thu, SP & kho, đơn hàng, TK, đánh giá & cài đặt
+├── api/                                   # Backend PHP 8.3 + PDO (18 tệp PHP + .htaccess)
+│   ├── .htaccess                          # Chặn truy cập HTTP trực tiếp vào config/, helpers/, logs/
 │   ├── config/
-│   │   ├── env.php             # Nạp biến môi trường từ .env
-│   │   ├── config.php          # Cấu hình kết nối MySQL, bảo mật & thư mục upload
-│   │   └── database.php        # Khởi tạo PDO MySQL & tự động kiểm tra schema bảo mật
+│   │   ├── env.php                        # Nạp biến môi trường từ .env
+│   │   ├── config.php                     # Cấu hình kết nối MySQL, bảo mật & thư mục upload
+│   │   └── database.php                   # Khởi tạo PDO MySQL & kiểm tra schema bảo mật
 │   ├── helpers/
-│   │   ├── response.php        # CORS nội bộ, JSON helper, Session HttpOnly & Cart Token
-│   │   ├── security.php        # Salted-SHA256-1000x, CSRF, Rate Limit, Order Access Guard & kiểm duyệt ảnh
-│   │   └── product_mapper.php  # Truy vấn/lọc/phân trang sản phẩm, giỏ hàng, đơn hàng, voucher & thống kê
-│   ├── bootstrap.php           # Nạp dữ liệu khởi tạo phiên + cấp CSRF Token
-│   ├── health.php              # Kiểm tra kết nối PHP + MySQL & số lượng bản ghi
-│   ├── auth.php                # Đăng nhập / Đăng ký / Đổi MK / Quên MK (Rate-Limit)
-│   ├── products.php            # Lọc + Phân trang server-side & CRUD Sản phẩm / Tồn kho
-│   ├── cart.php                # Quản lý giỏ hàng server-side (khách vãng lai & thành viên)
-│   ├── vouchers.php            # Kiểm tra và trả danh sách mã giảm giá
-│   ├── orders.php              # Đặt hàng (FOR UPDATE), access_token, xác nhận VietQR & hủy đơn hoàn kho
-│   ├── reviews.php             # Đánh giá xác thực khách đã mua hàng
-│   ├── contacts.php            # Tiếp nhận & xử lý phiếu liên hệ hỗ trợ
-│   ├── users.php               # Quản lý tài khoản thành viên, khóa/mở khóa & cấp lại mật khẩu tạm
-│   ├── settings.php            # Cấu hình thông tin cửa hàng, banner & ngân hàng thụ hưởng VietQR
-│   └── analytics.php           # Thống kê doanh thu, lợi nhuận 12 tháng & sản phẩm bán chạy
-├── assets/                     # Logo, banner, 81 ảnh sản phẩm (49 SVG + 32 JPG) & thư mục uploads/
-└── database/
-    └── mysql_tzone.sql         # Kịch bản khởi tạo CSDL MySQL `tzone_db` (17 bảng 3NF + 65 SKU + dữ liệu mẫu)
+│   │   ├── response.php                   # CORS nội bộ, JSON helper, Session HttpOnly & Cart Token
+│   │   ├── security.php                   # Salted-SHA256-1000x, CSRF, Rate Limit, IDOR guard & duyệt ảnh
+│   │   └── product_mapper.php             # Truy vấn/lọc/phân trang SP, giỏ hàng, đơn, voucher & thống kê
+│   ├── bootstrap.php                      # Nạp dữ liệu khởi tạo phiên + cấp CSRF Token
+│   ├── health.php                         # Kiểm tra kết nối PHP + MySQL & số lượng bản ghi
+│   ├── auth.php                           # Đăng nhập / Đăng ký / Đổi MK / Quên MK (Rate-Limit)
+│   ├── products.php                       # Lọc + phân trang server-side & CRUD sản phẩm / tồn kho
+│   ├── cart.php                           # Quản lý giỏ hàng server-side (khách vãng lai & thành viên)
+│   ├── vouchers.php                       # Kiểm tra và trả danh sách mã giảm giá
+│   ├── orders.php                         # Đặt hàng (FOR UPDATE), access_token, duyệt VietQR & hoàn kho
+│   ├── reviews.php                        # Đánh giá xác thực khách đã mua hàng
+│   ├── contacts.php                       # Tiếp nhận & xử lý phiếu liên hệ hỗ trợ
+│   ├── users.php                          # Quản lý thành viên, khóa/mở khóa & cấp mật khẩu tạm
+│   ├── settings.php                       # Cấu hình cửa hàng, banner & ngân hàng thụ hưởng VietQR
+│   └── analytics.php                      # Thống kê doanh thu, lợi nhuận 12 tháng & SP bán chạy
+├── assets/                                # Tài nguyên hình ảnh (81 ảnh SP + 3 banner + logo)
+│   ├── logo.png                           # Logo thương hiệu T-ZONE
+│   ├── image/
+│   │   ├── banners/                       # 3 ảnh banner JPG
+│   │   ├── laptop/                        # Ảnh sản phẩm laptop (SVG + JPG)
+│   │   ├── pc/                            # Ảnh bộ PC lắp ráp (JPG)
+│   │   └── linh-kien/                     # Ảnh linh kiện PC & phụ kiện (SVG + JPG)
+│   └── uploads/
+│       └── .htaccess                      # Chặn thực thi script đối với ảnh tải lên
+├── database/
+│   └── mysql_tzone.sql                    # Kịch bản khởi tạo MySQL `tzone_db` (17 bảng 3NF + 65 SKU)
+└── tai lieu + poster/                     # Hồ sơ báo cáo, slide thuyết trình & poster A1
+    ├── Bao_cao_Do_an_CSN_27-12.docx       # Báo cáo đồ án (bản Word)
+    ├── Bao_cao_Do_an_CSN_27-12(2).pdf     # Báo cáo đồ án (bản PDF)
+    ├── Thuyet_trinh_Do_an_CSN.pptx        # Slide thuyết trình bảo vệ (14 trang)
+    ├── poster_tzone.pdf                   # Poster học thuật khổ A1 (PDF vector)
+    └── poster_tzone.png                   # Poster học thuật khổ A1 (PNG xem trước)
 ```
 
 ---
