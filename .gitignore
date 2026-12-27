@@ -1,0 +1,15 @@
+# Bí mật môi trường & nhật ký cục bộ
+.env
+.env.local
+api/logs/
+
+# Tệp tạm Office / OS
+~$*.docx
+~$*.pptx
+~$*.xlsx
+Thumbs.db
+.DS_Store
+
+# Ảnh tải lên động (giữ .htaccess)
+assets/uploads/*
+!assets/uploads/.htaccess

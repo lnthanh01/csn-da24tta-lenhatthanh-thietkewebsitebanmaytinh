@@ -207,6 +207,9 @@
                             <input type="radio" name="filter-component" value="psu"> Nguồn máy tính 80+ Gold
                         </label>
                         <label class="filter-label">
+                            <input type="radio" name="filter-component" value="case"> Thùng Case (Vỏ máy)
+                        </label>
+                        <label class="filter-label">
                             <input type="radio" name="filter-component" value="man-hinh"> Màn hình Gaming OLED
                         </label>
                         <label class="filter-label">
@@ -265,10 +268,34 @@
                             <input type="radio" name="filter-brand" value="Intel"> CPU Intel
                         </label>
                         <label class="filter-label">
-                            <input type="radio" name="filter-brand" value="Corsair"> Corsair (RAM / PSU)
+                            <input type="radio" name="filter-brand" value="AMD"> CPU AMD Ryzen
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Gigabyte"> Gigabyte / AORUS
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Corsair"> Corsair (RAM / PSU / Case)
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="G.Skill"> G.SKILL RAM
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Kingston"> Kingston (RAM / SSD)
                         </label>
                         <label class="filter-label">
                             <input type="radio" name="filter-brand" value="Samsung"> Samsung SSD
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="WD"> WD Black SSD
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Seasonic"> Nguồn Seasonic
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="Cooler Master"> Cooler Master
+                        </label>
+                        <label class="filter-label">
+                            <input type="radio" name="filter-brand" value="NZXT"> Vỏ Case NZXT
                         </label>
                         <label class="filter-label">
                             <input type="radio" name="filter-brand" value="Brother"> Máy in Brother
@@ -330,6 +357,9 @@
                 <div class="products-grid" id="products-listing-container">
                     <!-- Javascript renders products dynamically -->
                 </div>
+
+                <!-- SERVER-SIDE PAGINATION BAR -->
+                <nav class="products-pagination" id="products-pagination" aria-label="Phân trang sản phẩm"></nav>
             </main>
         </div>
     </section>
@@ -381,7 +411,7 @@
                 <p style="font-size: 13.5px; color: #94a3b8;">Nhận ngay voucher giảm giá 500.000₫ cho đơn hàng công nghệ đầu tiên khi đăng ký email.</p>
 
                 <form class="newsletter-form" action="lien-he.html" method="GET">
-                    <input type="email" placeholder="Nhập địa chỉ email của bạn..." required>
+                    <input type="email" name="email" placeholder="Nhập địa chỉ email của bạn..." required>
                     <button type="submit">Gửi</button>
                 </form>
 
@@ -399,6 +429,7 @@
     <!-- SCRIPTS -->
     <script src="../js/data.js"></script>
     <script src="../js/store.js"></script>
+    <script src="../js/api-bridge.js"></script>
     <script src="../js/script.js"></script>
 </body>
 </html>

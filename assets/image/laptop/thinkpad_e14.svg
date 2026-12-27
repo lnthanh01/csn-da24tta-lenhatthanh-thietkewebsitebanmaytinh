@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e3a5f"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="80" r="140" fill="#2563eb" opacity="0.12"/>
+  <circle cx="90" cy="390" r="110" fill="#38bdf8" opacity="0.1"/>
+  <rect x="44" y="34" width="176" height="32" rx="16" fill="url(#accent)"/>
+  <text x="132" y="55" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">LAPTOP VĂN PHÒNG</text>
+  <g transform="translate(300, 195)">
+            <rect x="-125" y="-82" width="250" height="148" rx="10" fill="#090d16" stroke="#38bdf8" stroke-width="3"/>
+            <rect x="-112" y="-70" width="224" height="122" rx="4" fill="#172554"/>
+            <text x="0" y="-12" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="800" fill="#ffffff" text-anchor="middle">THINKPAD E14</text>
+            <text x="0" y="14" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="600" fill="#38bdf8" text-anchor="middle">CORE ULTRA 5</text>
+            <polygon points="-148,72 148,72 162,88 -162,88" fill="#64748b"/>
+            <rect x="-32" y="75" width="64" height="7" rx="3" fill="#cbd5e1"/></g>
+  <text x="300" y="365" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="800" fill="#ffffff" text-anchor="middle">ThinkPad E14 Gen 6</text>
+  <text x="300" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#94a3b8" text-anchor="middle">Core Ultra 5 125U • 16GB DDR5 • Siêu Bền Doanh Nhân</text>
+</svg>

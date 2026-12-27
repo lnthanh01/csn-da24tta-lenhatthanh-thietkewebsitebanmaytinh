@@ -834,7 +834,128 @@
     box-shadow: var(--shadow-sm);
 }
 
+/* ==================== DUAL DATABASE & SYNC PANEL ==================== */
+.admin-db-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid var(--border-color);
+    background: var(--white);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+.admin-db-pill:hover {
+    border-color: var(--primary);
+    box-shadow: var(--shadow-sm);
+}
+.admin-db-pill.is-mysql {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+}
+.admin-db-pill.is-sqlserver {
+    background: #ecfdf5;
+    border-color: #a7f3d0;
+    color: #047857;
+}
+.admin-db-pill.is-offline {
+    background: #fef3c7;
+    border-color: #fcd34d;
+    color: #92400e;
+}
+.db-health-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+.db-status-card {
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    background: #f8fafc;
+}
+.db-status-card.online {
+    border-color: #a7f3d0;
+    background: #f0fdf4;
+}
+.db-status-card.offline {
+    border-color: #fecaca;
+    background: #fef2f2;
+}
+.db-status-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+.db-counts-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12.5px;
+}
+.db-count-chip {
+    background: var(--white);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-weight: 600;
+}
+.db-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+.db-mode-card {
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    background: var(--white);
+    cursor: pointer;
+    text-align: left;
+    transition: var(--transition);
+}
+.db-mode-card:hover {
+    border-color: var(--primary);
+}
+.db-mode-card.active {
+    border-color: var(--primary);
+    background: #eff6ff;
+}
+.db-mode-card h4 {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.db-mode-card p {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+}
+.db-sync-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+}
+
 @media (max-width: 1150px) {
+    .db-health-grid,
+    .db-mode-grid {
+        grid-template-columns: 1fr;
+    }
     .kpi-grid {
         grid-template-columns: repeat(2, 1fr);
     }

@@ -5,12 +5,42 @@
 (function () {
     'use strict';
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
         const container = document.getElementById('cart-main-content');
         if (!container || !window.TechZoneStore || !window.TechZoneUI) return;
+        if (window.TechZoneApiReady) {
+            try { await window.TechZoneApiReady; } catch (e) { /* ignore */ }
+        }
 
         const UI = window.TechZoneUI;
         let appliedVoucherCode = '';
+        const checkoutDraft = {
+            name: '',
+            phone: '',
+            email: '',
+            address: '',
+            note: '',
+            paymentMethod: 'COD',
+            touched: false
+        };
+
+        function captureCheckoutDraft() {
+            const form = document.getElementById('checkout-order-form');
+            if (!form) return;
+            const nameEl = document.getElementById('co-name');
+            const phoneEl = document.getElementById('co-phone');
+            const emailEl = document.getElementById('co-email');
+            const addrEl = document.getElementById('co-address');
+            const noteEl = document.getElementById('co-note');
+            const payChecked = form.querySelector('input[name="co-payment"]:checked');
+            checkoutDraft.name = nameEl ? nameEl.value : checkoutDraft.name;
+            checkoutDraft.phone = phoneEl ? phoneEl.value : checkoutDraft.phone;
+            checkoutDraft.email = emailEl ? emailEl.value : checkoutDraft.email;
+            checkoutDraft.address = addrEl ? addrEl.value : checkoutDraft.address;
+            checkoutDraft.note = noteEl ? noteEl.value : checkoutDraft.note;
+            checkoutDraft.paymentMethod = payChecked ? payChecked.value : checkoutDraft.paymentMethod;
+            checkoutDraft.touched = true;
+        }
 
         const successModal = document.getElementById('order-success-modal');
         const successBody = document.getElementById('order-success-body');
@@ -25,7 +55,8 @@
             });
         }
 
-        function renderCartPage() {
+        async function renderCartPage() {
+            captureCheckoutDraft();
             const items = TechZoneStore.getCartDetailed();
             UI.updateCartBadge();
 
@@ -49,8 +80,8 @@
             let voucherStatusHtml = '';
 
             if (appliedVoucherCode) {
-                const vRes = TechZoneStore.validateVoucher(appliedVoucherCode, subtotal, shippingFee);
-                if (vRes.ok) {
+                const vRes = await TechZoneStore.validateVoucher(appliedVoucherCode, subtotal, shippingFee);
+                if (vRes && vRes.ok) {
                     discountAmount = vRes.discountAmount;
                     voucherStatusHtml =
                         '<div class="tz-alert tz-alert-success" style="margin-bottom:10px;padding:8px 12px;justify-content:space-between;align-items:center;">' +
@@ -61,7 +92,7 @@
                     appliedVoucherCode = '';
                     voucherStatusHtml =
                         '<div class="tz-alert tz-alert-warning" style="margin-bottom:10px;padding:8px 12px;">' +
-                        '  <i class="fa-solid fa-triangle-exclamation"></i><span>' + UI.escapeHtml(vRes.error) + '</span>' +
+                        '  <i class="fa-solid fa-triangle-exclamation"></i><span>' + UI.escapeHtml((vRes && vRes.error) || 'Mã giảm giá không hợp lệ.') + '</span>' +
                         '</div>';
                 }
             }
@@ -80,6 +111,7 @@
                 const stockInfo = it.outOfStock
                     ? '<span style="color:var(--accent);font-weight:700;">Hết hàng</span>'
                     : '<span style="color:#059669;font-weight:600;">Kho còn ' + it.stock + ' sp</span>';
+                const disabledAttr = it.outOfStock ? ' disabled' : '';
 
                 return (
                     '<tr>' +
@@ -95,9 +127,9 @@
                     '  </td>' +
                     '  <td>' +
                     '    <div class="cart-qty-stepper">' +
-                    '      <button type="button" data-cart-minus="' + UI.escapeHtml(it.key) + '">-</button>' +
-                    '      <input type="text" value="' + it.qty + '" data-cart-input="' + UI.escapeHtml(it.key) + '" aria-label="Số lượng">' +
-                    '      <button type="button" data-cart-plus="' + UI.escapeHtml(it.key) + '">+</button>' +
+                    '      <button type="button" data-cart-minus="' + UI.escapeHtml(it.key) + '"' + disabledAttr + '>-</button>' +
+                    '      <input type="text" value="' + it.qty + '" data-cart-input="' + UI.escapeHtml(it.key) + '" aria-label="Số lượng"' + disabledAttr + '>' +
+                    '      <button type="button" data-cart-plus="' + UI.escapeHtml(it.key) + '"' + disabledAttr + '>+</button>' +
                     '    </div>' +
                     '  </td>' +
                     '  <td>' +
@@ -109,6 +141,25 @@
                     '</tr>'
                 );
             }).join('');
+
+            const hasOutOfStock = items.some(function (it) { return it.outOfStock; });
+            const outOfStockNoticeHtml = hasOutOfStock
+                ? '<div class="tz-alert tz-alert-warning" style="margin-bottom:14px;">' +
+                  '  <i class="fa-solid fa-triangle-exclamation"></i>' +
+                  '  <span>Giỏ hàng có sản phẩm đã hết hàng. Vui lòng bấm biểu tượng thùng rác để xóa trước khi đặt hàng.</span>' +
+                  '</div>'
+                : '';
+
+            const draftName = checkoutDraft.touched ? checkoutDraft.name : (currentUser ? currentUser.fullName : '');
+            const draftPhone = checkoutDraft.touched ? checkoutDraft.phone : (currentUser ? currentUser.phone : '');
+            const draftEmail = checkoutDraft.touched ? checkoutDraft.email : (currentUser ? currentUser.email : '');
+            const draftAddr = checkoutDraft.touched ? checkoutDraft.address : '';
+            const draftNote = checkoutDraft.touched ? checkoutDraft.note : '';
+            const draftPay = checkoutDraft.paymentMethod || 'COD';
+            const isQrSelected = draftPay === 'QR';
+            const submitLabelHtml = isQrSelected
+                ? '<i class="fa-solid fa-qrcode"></i> XÁC NHẬN &amp; QUÉT MÃ QR (' + UI.formatVND(totalAmount) + ')'
+                : '<i class="fa-solid fa-lock"></i> ĐẶT HÀNG &amp; THANH TOÁN (' + UI.formatVND(totalAmount) + ')';
 
             const loginNoticeHtml = !currentUser
                 ? '<div class="tz-alert tz-alert-info" style="margin-bottom:14px;">' +
@@ -173,55 +224,56 @@
                 '    <div class="page-card">' +
                 '      <div class="cart-card-title"><span><i class="fa-solid fa-address-card" style="color:var(--primary);"></i> Thông Tin Khách Hàng &amp; Thanh Toán</span></div>' +
                        loginNoticeHtml +
+                       outOfStockNoticeHtml +
                 '      <form id="checkout-order-form">' +
                 '        <div class="tz-field">' +
                 '          <label for="co-name">Họ và tên người nhận (*)</label>' +
-                '          <input type="text" id="co-name" class="tz-input" placeholder="Nguyễn Văn A" value="' + UI.escapeHtml(currentUser ? currentUser.fullName : '') + '" required minlength="2">' +
+                '          <input type="text" id="co-name" class="tz-input" placeholder="Nguyễn Văn A" value="' + UI.escapeHtml(draftName) + '" required minlength="2">' +
                 '        </div>' +
                 '        <div class="tz-form-grid">' +
                 '          <div class="tz-field">' +
                 '            <label for="co-phone">Số điện thoại (*)</label>' +
-                '            <input type="tel" id="co-phone" class="tz-input" placeholder="0901234567" value="' + UI.escapeHtml(currentUser ? currentUser.phone : '') + '" required pattern="[0-9]{10,11}">' +
+                '            <input type="tel" id="co-phone" class="tz-input" placeholder="0901234567" value="' + UI.escapeHtml(draftPhone) + '" required pattern="[0-9]{10,11}">' +
                 '          </div>' +
                 '          <div class="tz-field">' +
                 '            <label for="co-email">Email (*)</label>' +
-                '            <input type="email" id="co-email" class="tz-input" placeholder="example@gmail.com" value="' + UI.escapeHtml(currentUser ? currentUser.email : '') + '" required>' +
+                '            <input type="email" id="co-email" class="tz-input" placeholder="example@gmail.com" value="' + UI.escapeHtml(draftEmail) + '" required>' +
                 '          </div>' +
                 '        </div>' +
                 '        <div class="tz-field">' +
                 '          <label for="co-address">Địa chỉ nhận hàng chi tiết (*)</label>' +
-                '          <input type="text" id="co-address" class="tz-input" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP" required minlength="8">' +
+                '          <input type="text" id="co-address" class="tz-input" placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/TP" value="' + UI.escapeHtml(draftAddr) + '" required minlength="8">' +
                 '        </div>' +
                 '        <div class="tz-field">' +
                 '          <label for="co-note">Ghi chú giao hàng / lắp đặt</label>' +
-                '          <input type="text" id="co-note" class="tz-input" placeholder="VD: Giao giờ hành chính, cài sẵn phần mềm văn phòng...">' +
+                '          <input type="text" id="co-note" class="tz-input" placeholder="VD: Giao giờ hành chính, cài sẵn phần mềm văn phòng..." value="' + UI.escapeHtml(draftNote) + '">' +
                 '        </div>' +
 
                 '        <label style="display:block;font-size:13.5px;font-weight:700;margin-bottom:6px;">Hình thức thanh toán (*)</label>' +
                 '        <div class="payment-methods-list">' +
                 '          <label class="payment-option-card">' +
-                '            <input type="radio" name="co-payment" value="COD" checked>' +
+                '            <input type="radio" name="co-payment" value="COD"' + (draftPay === 'COD' ? ' checked' : '') + '>' +
                 '            <i class="fa-solid fa-money-bill-wave" style="color:var(--success);"></i>' +
                 '            <span><strong>Thanh toán khi nhận hàng (COD)</strong> &bull; Kiểm tra máy trước khi trả tiền</span>' +
                 '          </label>' +
                 '          <label class="payment-option-card">' +
-                '            <input type="radio" name="co-payment" value="QR">' +
+                '            <input type="radio" name="co-payment" value="QR"' + (draftPay === 'QR' ? ' checked' : '') + '>' +
                 '            <i class="fa-solid fa-qrcode" style="color:var(--primary);"></i>' +
                 '            <span><strong>Chuyển khoản ngân hàng QR Code (' + UI.escapeHtml(bank.bankCode) + ')</strong> &bull; Tạo mã VietQR tự động điền số tiền &amp; mã đơn</span>' +
                 '          </label>' +
                 '          <label class="payment-option-card">' +
-                '            <input type="radio" name="co-payment" value="CARD">' +
+                '            <input type="radio" name="co-payment" value="CARD"' + (draftPay === 'CARD' ? ' checked' : '') + '>' +
                 '            <i class="fa-brands fa-cc-visa" style="color:#6366f1;"></i>' +
                 '            <span><strong>Thẻ Visa / Mastercard / Napas</strong></span>' +
                 '          </label>' +
                 '          <label class="payment-option-card">' +
-                '            <input type="radio" name="co-payment" value="INSTALLMENT">' +
+                '            <input type="radio" name="co-payment" value="INSTALLMENT"' + (draftPay === 'INSTALLMENT' ? ' checked' : '') + '>' +
                 '            <i class="fa-solid fa-percent" style="color:var(--warning);"></i>' +
                 '            <span><strong>Trả góp 0% lãi suất</strong> &bull; Duyệt hồ sơ qua CCCD / Thẻ tín dụng</span>' +
                 '          </label>' +
                 '        </div>' +
 
-                '        <div class="qr-preview-box" id="qr-payment-preview">' +
+                '        <div class="qr-preview-box' + (isQrSelected ? ' active' : '') + '" id="qr-payment-preview">' +
                 '          <div class="qr-mock-svg"><i class="fa-solid fa-qrcode"></i></div>' +
                 '          <div style="font-size:13px;">' +
                 '            <strong>Chuyển khoản Ngân hàng ' + UI.escapeHtml(bank.bankCode) + '</strong><br>' +
@@ -231,8 +283,8 @@
                 '          </div>' +
                 '        </div>' +
 
-                '        <button type="submit" id="btn-checkout-submit" class="btn btn-accent" style="width:100%;padding:14px;font-size:15.5px;">' +
-                '          <i class="fa-solid fa-lock"></i> ĐẶT HÀNG &amp; THANH TOÁN (' + UI.formatVND(totalAmount) + ')' +
+                '        <button type="submit" id="btn-checkout-submit" class="btn btn-accent" style="width:100%;padding:14px;font-size:15.5px;"' + (hasOutOfStock ? ' disabled' : '') + '>' +
+                           submitLabelHtml +
                 '        </button>' +
                 '      </form>' +
                 '    </div>' +
@@ -244,45 +296,45 @@
 
         function bindCartEvents(items, totalAmount) {
             container.querySelectorAll('[data-cart-minus]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', async function () {
                     const key = btn.getAttribute('data-cart-minus');
                     const item = items.find(function (i) { return i.key === key; });
                     if (!item) return;
                     if (item.qty <= 1) {
-                        TechZoneStore.removeCartItem(key);
+                        await TechZoneStore.removeCartItem(key);
                         UI.showToast('Đã xóa "' + item.name + '" khỏi giỏ hàng.', 'info');
                     } else {
-                        TechZoneStore.updateCartItemQty(key, item.qty - 1);
+                        await TechZoneStore.updateCartItemQty(key, item.qty - 1);
                     }
                     renderCartPage();
                 });
             });
 
             container.querySelectorAll('[data-cart-plus]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', async function () {
                     const key = btn.getAttribute('data-cart-plus');
                     const item = items.find(function (i) { return i.key === key; });
                     if (!item) return;
-                    const res = TechZoneStore.updateCartItemQty(key, item.qty + 1);
-                    if (!res.ok) UI.showToast(res.error, 'error');
+                    const res = await TechZoneStore.updateCartItemQty(key, item.qty + 1);
+                    if (res && !res.ok) UI.showToast(res.error, 'error');
                     renderCartPage();
                 });
             });
 
             container.querySelectorAll('[data-cart-input]').forEach(function (inp) {
-                inp.addEventListener('change', function () {
+                inp.addEventListener('change', async function () {
                     const key = inp.getAttribute('data-cart-input');
                     const val = parseInt(inp.value, 10) || 1;
-                    const res = TechZoneStore.updateCartItemQty(key, val);
-                    if (!res.ok) UI.showToast(res.error, 'error');
+                    const res = await TechZoneStore.updateCartItemQty(key, val);
+                    if (res && !res.ok) UI.showToast(res.error, 'error');
                     renderCartPage();
                 });
             });
 
             container.querySelectorAll('[data-cart-remove]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', async function () {
                     const key = btn.getAttribute('data-cart-remove');
-                    TechZoneStore.removeCartItem(key);
+                    await TechZoneStore.removeCartItem(key);
                     UI.showToast('Đã xóa sản phẩm khỏi giỏ hàng.', 'info');
                     renderCartPage();
                 });
@@ -290,8 +342,8 @@
 
             const clearBtn = document.getElementById('btn-clear-cart');
             if (clearBtn) {
-                clearBtn.addEventListener('click', function () {
-                    TechZoneStore.clearCart();
+                clearBtn.addEventListener('click', async function () {
+                    await TechZoneStore.clearCart();
                     appliedVoucherCode = '';
                     UI.showToast('Đã làm trống giỏ hàng.', 'info');
                     renderCartPage();
@@ -304,6 +356,13 @@
                 applyVoucherBtn.addEventListener('click', function () {
                     appliedVoucherCode = voucherInput.value.trim().toUpperCase();
                     renderCartPage();
+                });
+                voucherInput.addEventListener('keydown', function (ev) {
+                    if (ev.key === 'Enter') {
+                        ev.preventDefault();
+                        appliedVoucherCode = voucherInput.value.trim().toUpperCase();
+                        renderCartPage();
+                    }
                 });
             }
 
@@ -338,11 +397,12 @@
 
             const checkoutForm = document.getElementById('checkout-order-form');
             if (checkoutForm) {
-                checkoutForm.addEventListener('submit', function (e) {
+                checkoutForm.addEventListener('submit', async function (e) {
                     e.preventDefault();
                     const paymentChecked = checkoutForm.querySelector('input[name="co-payment"]:checked');
                     const chosenPayment = paymentChecked ? paymentChecked.value : 'COD';
-                    const res = TechZoneStore.createOrder({
+                    if (submitBtn) submitBtn.disabled = true;
+                    const res = await TechZoneStore.createOrder({
                         customerName: document.getElementById('co-name').value,
                         customerPhone: document.getElementById('co-phone').value,
                         customerEmail: document.getElementById('co-email').value,
@@ -352,15 +412,29 @@
                         voucherCode: appliedVoucherCode
                     });
 
-                    if (!res.ok) {
-                        UI.showToast(res.error || 'Không thể đặt hàng.', 'error');
+                    if (!res || !res.ok) {
+                        if (submitBtn) submitBtn.disabled = false;
+                        UI.showToast((res && res.error) || 'Không thể đặt hàng.', 'error');
                         return;
                     }
 
                     appliedVoucherCode = '';
+                    checkoutDraft.name = '';
+                    checkoutDraft.phone = '';
+                    checkoutDraft.email = '';
+                    checkoutDraft.address = '';
+                    checkoutDraft.note = '';
+                    checkoutDraft.paymentMethod = 'COD';
+                    checkoutDraft.touched = false;
+
                     if (chosenPayment === 'QR') {
-                        try { sessionStorage.setItem('techzone_last_qr_order', res.order.id); } catch (err) { /* ignore */ }
-                        window.location.href = 'thanh-toan-qr.html?orderId=' + encodeURIComponent(res.order.id);
+                        const ordToken = res.order.accessToken || '';
+                        try {
+                            sessionStorage.setItem('techzone_last_qr_order', res.order.id);
+                            if (ordToken) sessionStorage.setItem('techzone_last_qr_token', ordToken);
+                        } catch (err) { /* ignore */ }
+                        const tokenParam = ordToken ? ('&token=' + encodeURIComponent(ordToken)) : '';
+                        window.location.href = 'thanh-toan-qr.html?orderId=' + encodeURIComponent(res.order.id) + tokenParam;
                         return;
                     }
 
@@ -420,14 +494,7 @@
 
         renderCartPage();
         UI.onSync(function () {
-            const qrBox = document.getElementById('qr-payment-preview');
-            if (!qrBox || !TechZoneStore.getBankInfo) return;
-            const bank = TechZoneStore.getBankInfo();
-            const codes = qrBox.querySelectorAll('code');
-            const strongs = qrBox.querySelectorAll('strong');
-            if (strongs[0]) strongs[0].textContent = 'Chuyển khoản Ngân hàng ' + bank.bankCode;
-            if (codes[0]) codes[0].textContent = bank.accountNumber;
-            if (strongs[1]) strongs[1].textContent = bank.accountName;
+            renderCartPage();
         });
     });
 })();

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#120f24"/>
+      <stop offset="100%" stop-color="#3f1219"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="450" fill="url(#bg)"/>
+  <circle cx="520" cy="80" r="140" fill="#ef4444" opacity="0.12"/>
+  <circle cx="90" cy="390" r="110" fill="#f59e0b" opacity="0.1"/>
+  <rect x="44" y="34" width="176" height="32" rx="16" fill="url(#accent)"/>
+  <text x="132" y="55" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#ffffff" text-anchor="middle">RAM DDR5 RGB</text>
+  <g transform="translate(300, 195)">
+            <g transform="translate(-48, 0)">
+              <rect x="-26" y="-92" width="52" height="184" rx="6" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/>
+              <rect x="-20" y="-86" width="40" height="18" rx="4" fill="url(#accent)"/>
+              <line x1="-14" y1="-40" x2="14" y2="-40" stroke="#64748b" stroke-width="4"/>
+              <line x1="-14" y1="-15" x2="14" y2="-15" stroke="#64748b" stroke-width="4"/>
+              <line x1="-14" y1="10" x2="14" y2="10" stroke="#64748b" stroke-width="4"/>
+              <rect x="-22" y="82" width="44" height="10" fill="#fbbf24"/>
+            </g>
+            <g transform="translate(48, 0)">
+              <rect x="-26" y="-92" width="52" height="184" rx="6" fill="#1e293b" stroke="#f59e0b" stroke-width="2.5"/>
+              <rect x="-20" y="-86" width="40" height="18" rx="4" fill="url(#accent)"/>
+              <line x1="-14" y1="-40" x2="14" y2="-40" stroke="#64748b" stroke-width="4"/>
+              <line x1="-14" y1="-15" x2="14" y2="-15" stroke="#64748b" stroke-width="4"/>
+              <line x1="-14" y1="10" x2="14" y2="10" stroke="#64748b" stroke-width="4"/>
+              <rect x="-22" y="82" width="44" height="10" fill="#fbbf24"/>
+            </g></g>
+  <text x="300" y="365" font-family="Segoe UI, Arial, sans-serif" font-size="23" font-weight="800" fill="#ffffff" text-anchor="middle">Kingston FURY DDR5 32GB</text>
+  <text x="300" y="398" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="500" fill="#94a3b8" text-anchor="middle">2x16GB DDR5 5600MHz • LED RGB Đồng Bộ Hồng Ngoại</text>
+</svg>

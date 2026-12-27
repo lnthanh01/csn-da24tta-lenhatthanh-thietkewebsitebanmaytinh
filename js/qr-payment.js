@@ -394,11 +394,19 @@
     }
 
     // ==================== PAGE CONTROLLER ====================
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
         const root = document.getElementById('qr-payment-root');
         if (!root || !window.TechZoneStore || !window.TechZoneUI) return;
+        if (window.TechZoneApiReady) {
+            try { await window.TechZoneApiReady; } catch (e) { /* ignore */ }
+        }
 
         const UI = window.TechZoneUI;
+        const POLL_INTERVAL_MS = 6000;
+        let pollTimer = null;
+        let pollBusy = false;
+        let lastKnownPaymentStatus = '';
+        let lastKnownOrderStatus = '';
 
         function resolveOrderId() {
             const params = new URLSearchParams(window.location.search);
@@ -411,7 +419,86 @@
             }
         }
 
-        function renderPage() {
+        function resolveOrderToken() {
+            const params = new URLSearchParams(window.location.search);
+            const fromQuery = params.get('token');
+            if (fromQuery) return fromQuery;
+            try {
+                return sessionStorage.getItem('techzone_last_qr_token') || '';
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function stopPolling() {
+            if (pollTimer) {
+                clearInterval(pollTimer);
+                pollTimer = null;
+            }
+        }
+
+        function formatNowTime() {
+            const d = new Date();
+            return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        async function checkOrderStatusTick(isManual) {
+            if (pollBusy) return;
+            if (!isManual && document.hidden) return;
+            const orderId = resolveOrderId();
+            const token = resolveOrderToken();
+            if (!orderId) return;
+
+            pollBusy = true;
+            const checkBtn = document.getElementById('btn-check-qr-status');
+            if (isManual && checkBtn) {
+                checkBtn.disabled = true;
+                checkBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang kiểm tra...';
+            }
+            try {
+                const latest = await TechZoneStore.getOrderById(orderId, token);
+                if (!latest) return;
+
+                const statusChanged = latest.paymentStatus !== lastKnownPaymentStatus || latest.status !== lastKnownOrderStatus;
+                if (statusChanged) {
+                    if (latest.paymentStatus === 'paid' && lastKnownPaymentStatus !== 'paid') {
+                        UI.showToast('Đơn hàng #' + latest.id + ' đã được xác nhận thanh toán thành công!', 'success');
+                    } else if (latest.status === 'cancelled' && lastKnownOrderStatus !== 'cancelled') {
+                        UI.showToast('Đơn hàng #' + latest.id + ' đã bị hủy.', 'error');
+                    }
+                    await renderPage(latest);
+                    return;
+                }
+
+                const timeEl = document.getElementById('qr-poll-time');
+                if (timeEl) timeEl.textContent = formatNowTime();
+                if (isManual) {
+                    UI.showToast('Trạng thái đơn hàng hiện chưa thay đổi. Hệ thống vẫn đang tự động theo dõi.', 'info');
+                }
+            } finally {
+                pollBusy = false;
+                const btnAfter = document.getElementById('btn-check-qr-status');
+                if (isManual && btnAfter) {
+                    btnAfter.disabled = false;
+                    btnAfter.innerHTML = '<i class="fa-solid fa-rotate"></i> Kiểm tra trạng thái ngay';
+                }
+            }
+        }
+
+        function ensurePollingActive(order) {
+            const shouldPoll = Boolean(order && order.status !== 'cancelled' && order.paymentStatus !== 'paid');
+            if (!shouldPoll) {
+                stopPolling();
+                return;
+            }
+            if (!pollTimer) {
+                pollTimer = setInterval(function () {
+                    checkOrderStatusTick(false);
+                }, POLL_INTERVAL_MS);
+            }
+        }
+
+        async function renderPage(prefetchedOrder) {
             const bank = TechZoneStore.getBankInfo ? TechZoneStore.getBankInfo() : (TechZoneStore.BANK_INFO || {
                 bankCode: 'ACB',
                 bankName: 'Ngân hàng TMCP Á Châu (ACB)',
@@ -420,21 +507,26 @@
                 accountName: 'LE NHAT THANH'
             });
             const orderId = resolveOrderId();
-            const order = orderId ? TechZoneStore.getOrderById(orderId) : null;
+            const orderToken = resolveOrderToken();
+            const order = prefetchedOrder || (orderId ? await TechZoneStore.getOrderById(orderId, orderToken) : null);
 
             if (!order) {
+                stopPolling();
                 root.innerHTML =
                     '<div class="page-card empty-state-box">' +
                     '  <i class="fa-solid fa-qrcode"></i>' +
-                    '  <h2>Không tìm thấy thông tin đơn hàng thanh toán QR</h2>' +
-                    '  <p style="color:var(--text-secondary);margin-bottom:24px;">Đơn hàng không tồn tại hoặc đường dẫn chưa chính xác. Bạn có thể kiểm tra lại trong giỏ hàng hoặc mục Đơn hàng của tài khoản.</p>' +
+                    '  <h2>Không tìm thấy hoặc không có quyền xem đơn hàng QR</h2>' +
+                    '  <p style="color:var(--text-secondary);margin-bottom:24px;">Đơn hàng không tồn tại, đường dẫn thiếu mã bảo mật hoặc bạn cần đăng nhập đúng tài khoản đặt hàng.</p>' +
                     '  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">' +
                     '    <a href="gio-hang.html" class="btn btn-outline"><i class="fa-solid fa-cart-shopping"></i> Về giỏ hàng</a>' +
-                    '    <a href="dang-nhap.html" class="btn btn-primary"><i class="fa-solid fa-receipt"></i> Xem đơn hàng của tôi</a>' +
+                    '    <a href="dang-nhap.html" class="btn btn-primary"><i class="fa-solid fa-receipt"></i> Đăng nhập xem đơn hàng</a>' +
                     '  </div>' +
                     '</div>';
                 return;
             }
+
+            lastKnownPaymentStatus = order.paymentStatus || '';
+            lastKnownOrderStatus = order.status || '';
 
             const qrPayload = buildVietQRPayload({
                 bankBin: bank.bankBin,
@@ -443,6 +535,12 @@
                 purpose: order.id
             });
             const qrSvg = renderQRCodeSVG(qrPayload);
+
+            const pollingStripHtml =
+                '<div class="qr-polling-bar" style="margin-top:12px;padding:10px 14px;border-radius:10px;background:#f8fafc;border:1px solid var(--border-color);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--text-secondary);">' +
+                '  <span><i class="fa-solid fa-circle-dot" style="color:#10b981;margin-right:6px;"></i>Tự động kiểm tra trạng thái mỗi 6 giây &bull; Cập nhật lúc <strong id="qr-poll-time">' + formatNowTime() + '</strong></span>' +
+                '  <button type="button" id="btn-check-qr-status" class="qr-copy-btn"><i class="fa-solid fa-rotate"></i> Kiểm tra trạng thái ngay</button>' +
+                '</div>';
 
             let statusAreaHtml = '';
             if (order.status === 'cancelled') {
@@ -469,9 +567,10 @@
                     '    <strong>Vui lòng chờ 30s-3 phút để nhân viên kiểm tra</strong><br>' +
                     '    Hệ thống đã ghi nhận bạn xác nhận chuyển tiền cho đơn <strong>#' + UI.escapeHtml(order.id) + '</strong>' +
                          (order.paymentConfirmedAt ? ' lúc ' + UI.escapeHtml(UI.formatDateVN(order.paymentConfirmedAt)) : '') +
-                    '. Sau khi nhân viên xác nhận nhận tiền từ ngân hàng, mục Đơn hàng trong tài khoản của bạn sẽ tự động cập nhật thành <strong>Đã thanh toán</strong>.' +
+                    '. Trang này sẽ <strong>tự động chuyển sang Đã thanh toán</strong> ngay khi nhân viên xác nhận.' +
                     '  </div>' +
-                    '</div>';
+                    '</div>' +
+                    pollingStripHtml;
             } else {
                 statusAreaHtml =
                     '<div class="tz-alert tz-alert-info" id="qr-status-banner">' +
@@ -480,7 +579,8 @@
                     '</div>' +
                     '<button type="button" id="btn-confirm-transfer" class="btn btn-accent" style="width:100%;padding:14px;font-size:15.5px;">' +
                     '  <i class="fa-solid fa-check-double"></i> Xác nhận đã chuyển tiền' +
-                    '</button>';
+                    '</button>' +
+                    pollingStripHtml;
             }
 
             const itemsSummaryHtml = (order.items || []).map(function (it) {
@@ -581,22 +681,34 @@
                 });
             });
 
+            const checkBtn = document.getElementById('btn-check-qr-status');
+            if (checkBtn) {
+                checkBtn.addEventListener('click', function () {
+                    checkOrderStatusTick(true);
+                });
+            }
+
             const confirmBtn = document.getElementById('btn-confirm-transfer');
             if (confirmBtn) {
-                confirmBtn.addEventListener('click', function () {
-                    const res = TechZoneStore.markOrderTransferSubmitted(order.id);
-                    if (!res.ok) {
-                        UI.showToast(res.error || 'Không thể xác nhận chuyển tiền.', 'error');
+                confirmBtn.addEventListener('click', async function () {
+                    confirmBtn.disabled = true;
+                    const res = await TechZoneStore.markOrderTransferSubmitted(order.id, orderToken);
+                    if (!res || !res.ok) {
+                        confirmBtn.disabled = false;
+                        UI.showToast((res && res.error) || 'Không thể xác nhận chuyển tiền.', 'error');
                         return;
                     }
                     UI.showToast('Đã ghi nhận! Vui lòng chờ 30s-3 phút để nhân viên kiểm tra.', 'info');
-                    renderPage();
+                    await renderPage(res.order || null);
                 });
             }
+
+            ensurePollingActive(order);
         }
 
-        renderPage();
-        UI.onSync(renderPage);
+        window.addEventListener('beforeunload', stopPolling);
+        await renderPage();
+        UI.onSync(function () { renderPage(); });
     });
 
     // Expose helpers cleanly for automated verification

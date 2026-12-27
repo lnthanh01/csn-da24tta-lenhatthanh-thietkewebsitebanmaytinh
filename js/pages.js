@@ -66,7 +66,7 @@
         }
 
         // 2. Render Real Customer Experience Reviews
-        function renderAboutReviews() {
+        async function renderAboutReviews() {
             const reviewsContainer = document.getElementById('about-reviews-container');
             const statsPill = document.getElementById('about-review-stats-pill');
             const formBox = document.getElementById('about-store-review-form-box');
@@ -90,13 +90,13 @@
                 if (!user) {
                     formBox.innerHTML =
                         '<div class="tz-alert tz-alert-info" style="justify-content:space-between;align-items:center;flex-wrap:wrap;">' +
-                        '  <div><i class="fa-solid fa-shield-check"></i> <strong>Đánh giá thật 100%:</strong> Mọi khách hàng đều xem được toàn bộ đánh giá ở trên. Đăng nhập tài khoản đã mua hàng để chia sẻ thêm trải nghiệm của bạn tại ' + UI.escapeHtml(siteName) + '.</div>' +
+                        '  <div><i class="fa-solid fa-shield-halved"></i> <strong>Đánh giá thật 100%:</strong> Mọi khách hàng đều xem được toàn bộ đánh giá ở trên. Đăng nhập tài khoản đã mua hàng để chia sẻ thêm trải nghiệm của bạn tại ' + UI.escapeHtml(siteName) + '.</div>' +
                         '  <a href="dang-nhap.html?redirect=' + encodeURIComponent('gioi-thieu.html#customer-reviews') + '" class="btn btn-primary" style="padding:8px 16px;font-size:13px;">Đăng nhập ngay</a>' +
                         '</div>';
                 } else {
-                    const check = TechZoneStore.canUserReviewStore(user.id);
-                    if (!check.eligible) {
-                        const reasonText = check.reason === 'admin-cannot-review'
+                    const check = await TechZoneStore.canUserReviewStore(user.id);
+                    if (!check || !check.eligible) {
+                        const reasonText = check && check.reason === 'admin-cannot-review'
                             ? 'Tài khoản Quản trị viên xem được toàn bộ đánh giá ở trên nhưng không tự gửi đánh giá khách hàng để đảm bảo tính khách quan.'
                             : 'Bạn có thể xem toàn bộ đánh giá của người mua ở trên. Hãy đặt mua một sản phẩm bất kỳ tại ' + siteName + ' để mở khóa quyền viết đánh giá trải nghiệm!';
                         formBox.innerHTML =
@@ -140,15 +140,15 @@
 
                         const storeForm = document.getElementById('about-store-review-form');
                         if (storeForm) {
-                            storeForm.addEventListener('submit', function (ev) {
+                            storeForm.addEventListener('submit', async function (ev) {
                                 ev.preventDefault();
                                 const txt = document.getElementById('about-review-comment');
-                                const res = TechZoneStore.submitStoreReview(selectedStars, txt ? txt.value : '');
-                                if (res.ok) {
+                                const res = await TechZoneStore.submitStoreReview(selectedStars, txt ? txt.value : '');
+                                if (res && res.ok) {
                                     UI.showToast(res.updated ? 'Đã cập nhật đánh giá trải nghiệm!' : 'Cảm ơn đánh giá chân thực của bạn!', 'success');
                                     renderAboutReviews();
                                 } else {
-                                    UI.showToast(res.error || 'Không thể gửi đánh giá.', 'error');
+                                    UI.showToast((res && res.error) || 'Không thể gửi đánh giá.', 'error');
                                 }
                             });
                         }
@@ -229,10 +229,10 @@
         }
 
         if (form) {
-            form.addEventListener('submit', function (e) {
+            form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 const topicOption = topicEl && topicEl.options[topicEl.selectedIndex];
-                const res = TechZoneStore.submitContact({
+                const res = await TechZoneStore.submitContact({
                     name: nameEl ? nameEl.value : '',
                     email: emailEl ? emailEl.value : '',
                     phone: phoneEl ? phoneEl.value : '',
@@ -241,11 +241,11 @@
                     message: messageEl ? messageEl.value : ''
                 });
 
-                if (!res.ok) {
+                if (!res || !res.ok) {
                     if (feedbackEl) {
-                        feedbackEl.innerHTML = '<div class="tz-alert tz-alert-error"><i class="fa-solid fa-circle-exclamation"></i><span>' + UI.escapeHtml(res.error) + '</span></div>';
+                        feedbackEl.innerHTML = '<div class="tz-alert tz-alert-error"><i class="fa-solid fa-circle-exclamation"></i><span>' + UI.escapeHtml((res && res.error) || 'Không thể gửi yêu cầu.') + '</span></div>';
                     }
-                    UI.showToast(res.error, 'error');
+                    UI.showToast((res && res.error) || 'Không thể gửi yêu cầu.', 'error');
                     return;
                 }
 
@@ -269,19 +269,24 @@
         }
 
         // Map Branch Switcher
+        const defaultBranchAddr = (window.TechZoneStore && TechZoneStore.DEFAULT_SITE_SETTINGS && TechZoneStore.DEFAULT_SITE_SETTINGS.address)
+            || 'P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh';
+        const getDynamicMapSrc = function () {
+            const curAddr = (window.TechZoneStore && TechZoneStore.getSiteSettings ? TechZoneStore.getSiteSettings().address : '') || defaultBranchAddr;
+            return curAddr === defaultBranchAddr
+                ? 'https://maps.google.com/maps?q=Nguyen%20Thien%20Thanh%20Tra%20Vinh&t=&z=15&ie=UTF8&iwloc=&output=embed'
+                : 'https://maps.google.com/maps?q=' + encodeURIComponent(curAddr) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+        };
         const branches = {
             travinh: {
                 name: 'T-ZONE - Showroom Trà Vinh',
-                address: 'P5 Nguyễn Thiện Thành, Phường 5, TP. Trà Vinh',
-                iframeSrc: 'https://maps.google.com/maps?q=Nguyen%20Thien%20Thanh%20Tra%20Vinh&t=&z=15&ie=UTF8&iwloc=&output=embed',
+                address: defaultBranchAddr,
+                iframeSrc: getDynamicMapSrc(),
                 extUrl: 'https://www.google.com/maps/search/?api=1&query=Nguyen+Thien+Thanh+Phuong+5+Tra+Vinh'
             }
         };
 
         const mapIframe = document.getElementById('store-map-iframe');
-        const mapName = document.getElementById('map-branch-name');
-        const mapAddr = document.getElementById('map-branch-address');
-        const mapExt = document.getElementById('map-external-link');
 
         wrapper.querySelectorAll('[data-branch]').forEach(function (btn) {
             btn.addEventListener('click', function () {
@@ -293,10 +298,7 @@
                     b.classList.remove('active');
                 });
                 btn.classList.add('active');
-                if (mapIframe) mapIframe.src = info.iframeSrc;
-                if (mapName) mapName.textContent = info.name;
-                if (mapAddr) mapAddr.textContent = info.address;
-                if (mapExt) mapExt.href = info.extUrl;
+                if (mapIframe) mapIframe.src = key === 'travinh' ? getDynamicMapSrc() : info.iframeSrc;
             });
         });
 
@@ -324,7 +326,10 @@
         }
     }
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
+        if (window.TechZoneApiReady) {
+            try { await window.TechZoneApiReady; } catch (e) { /* ignore */ }
+        }
         initAboutPage();
         initContactPage();
     });

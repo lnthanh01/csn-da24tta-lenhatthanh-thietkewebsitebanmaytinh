@@ -279,8 +279,8 @@
                 return Object.assign({ stock: 10, avatarIndex: 0, costPrice: Math.round((p.price || 0) * 0.85) }, cloneDeep(p));
             });
             writeStorage(STORAGE_KEYS.PRODUCTS, initialProducts);
-            writeStorage(STORAGE_KEYS.CATALOG_VER, '3');
-        } else if (readStorage(STORAGE_KEYS.CATALOG_VER, null) !== '3') {
+            writeStorage(STORAGE_KEYS.CATALOG_VER, '4');
+        } else if (readStorage(STORAGE_KEYS.CATALOG_VER, null) !== '4') {
             const seedById = {};
             seedProducts.forEach(function (sp) { seedById[sp.id] = sp; });
 
@@ -359,7 +359,7 @@
                 }));
             }
 
-            writeStorage(STORAGE_KEYS.CATALOG_VER, '3');
+            writeStorage(STORAGE_KEYS.CATALOG_VER, '4');
         }
         if (!readStorage(STORAGE_KEYS.USERS, null)) {
             writeStorage(STORAGE_KEYS.USERS, typeof SEED_USERS !== 'undefined' ? SEED_USERS : []);
@@ -580,11 +580,17 @@
         }
         writeStorage(STORAGE_KEYS.PRODUCTS, next);
 
-        // Clean deleted product from cart
-        const cart = readStorage(STORAGE_KEYS.CART, []).filter(function (c) {
+        // Clean deleted product from guest & user carts
+        writeStorage(STORAGE_KEYS.CART, readStorage(STORAGE_KEYS.CART, []).filter(function (c) {
             return c.productId !== productId;
+        }));
+        readStorage(STORAGE_KEYS.USERS, []).forEach(function (u) {
+            const uKey = getUserCartStorageKey(u.id);
+            const uCart = readStorage(uKey, null);
+            if (Array.isArray(uCart)) {
+                writeStorage(uKey, uCart.filter(function (c) { return c.productId !== productId; }));
+            }
         });
-        writeStorage(STORAGE_KEYS.CART, cart);
 
         return { ok: true };
     }
@@ -705,6 +711,8 @@
         users.push(newUser);
         writeStorage(STORAGE_KEYS.USERS, users);
         writeStorage(STORAGE_KEYS.SESSION, { userId: newUser.id, loginAt: new Date().toISOString() });
+        mergeGuestCartToUserOffline(newUser.id);
+        claimGuestSessionOrdersOffline(newUser.id);
 
         return { ok: true, user: sanitizeUserForClient(newUser) };
     }
@@ -734,6 +742,8 @@
         }
 
         writeStorage(STORAGE_KEYS.SESSION, { userId: found.id, loginAt: new Date().toISOString() });
+        mergeGuestCartToUserOffline(found.id);
+        claimGuestSessionOrdersOffline(found.id);
         return { ok: true, user: sanitizeUserForClient(found) };
     }
 
@@ -785,6 +795,70 @@
         return {
             ok: true,
             message: 'Yêu cầu cấp lại mật khẩu đã được gửi tới Quản trị viên. Vì mật khẩu được mã hóa một chiều, Admin sẽ cấp lại cho bạn một mật khẩu tạm thời mới.'
+        };
+    }
+
+    function queryProducts(filters) {
+        const opts = filters || {};
+        const all = getProducts();
+        const totalAll = all.length;
+        const category = String(opts.category || 'all').trim();
+        const sub = String(opts.sub || '').trim();
+        const component = String(opts.component || 'all').trim();
+        const brand = String(opts.brand || 'all').trim().toLowerCase();
+        const priceRange = String(opts.price || 'all').trim();
+        const q = String(opts.q || opts.search || '').trim().toLowerCase();
+        const sort = String(opts.sort || 'default').trim();
+        const limit = Math.max(1, Math.min(100, parseInt(opts.limit, 10) || 12));
+        let page = Math.max(1, parseInt(opts.page, 10) || 1);
+
+        let list = all.filter(function (p) {
+            if (category && category !== 'all' && p.category !== category) return false;
+            if (sub && p.subCategory !== sub) return false;
+            if (component && component !== 'all') {
+                const comps = Array.isArray(p.components) ? p.components : [];
+                if (comps.indexOf(component) === -1) return false;
+            }
+            if (brand && brand !== 'all' && String(p.brand || '').toLowerCase() !== brand) return false;
+            if (priceRange === 'under-15m' && p.price >= 15000000) return false;
+            if (priceRange === '15m-25m' && (p.price < 15000000 || p.price > 25000000)) return false;
+            if (priceRange === '25m-40m' && (p.price <= 25000000 || p.price > 40000000)) return false;
+            if (priceRange === 'over-40m' && p.price <= 40000000) return false;
+            if (q) {
+                const specsStr = Object.entries(p.specs || {}).map(function (kv) { return kv[0] + ' ' + kv[1]; }).join(' ');
+                const hay = (p.name + ' ' + p.sku + ' ' + p.brand + ' ' + (p.specsSummary || '') + ' ' + specsStr).toLowerCase();
+                if (hay.indexOf(q) === -1) return false;
+            }
+            return true;
+        });
+
+        if (sort === 'price-asc') {
+            list.sort(function (a, b) { return a.price - b.price; });
+        } else if (sort === 'price-desc') {
+            list.sort(function (a, b) { return b.price - a.price; });
+        } else if (sort === 'rating-desc') {
+            list.sort(function (a, b) {
+                if ((b.rating || 0) !== (a.rating || 0)) return (b.rating || 0) - (a.rating || 0);
+                return (b.reviewCount || 0) - (a.reviewCount || 0);
+            });
+        }
+
+        const total = list.length;
+        const totalPages = Math.max(1, Math.ceil(total / limit));
+        if (page > totalPages) page = totalPages;
+        const start = (page - 1) * limit;
+        const sliced = list.slice(start, start + limit);
+
+        return {
+            ok: true,
+            products: sliced,
+            pagination: {
+                page: page,
+                limit: limit,
+                total: total,
+                totalPages: totalPages,
+                totalAll: totalAll
+            }
         };
     }
 
@@ -873,15 +947,61 @@
         return productId + '::' + String(configLabel || 'Tiêu chuẩn');
     }
 
+    function getUserCartStorageKey(userId) {
+        return 'techzone_cart_user_' + String(userId || '');
+    }
+
+    function getActiveCartStorageKey() {
+        const user = getCurrentUser();
+        return user ? getUserCartStorageKey(user.id) : STORAGE_KEYS.CART;
+    }
+
+    function mergeGuestCartToUserOffline(userId) {
+        if (!userId) return;
+        const guestCart = readStorage(STORAGE_KEYS.CART, []);
+        if (!Array.isArray(guestCart) || guestCart.length === 0) return;
+
+        const userKey = getUserCartStorageKey(userId);
+        const userCart = readStorage(userKey, []);
+        const merged = Array.isArray(userCart) ? cloneDeep(userCart) : [];
+
+        guestCart.forEach(function (gItem) {
+            const product = getProductById(gItem.productId);
+            if (!product) return;
+            const addQty = Math.max(1, parseInt(gItem.qty, 10) || 1);
+            const currentProdTotal = merged.reduce(function (sum, c) {
+                return c.productId === gItem.productId ? sum + (parseInt(c.qty, 10) || 0) : sum;
+            }, 0);
+            const available = product.stock > 0 ? Math.max(0, product.stock - currentProdTotal) : 0;
+            const takeQty = product.stock > 0 ? Math.min(addQty, available) : 0;
+            const existingIdx = merged.findIndex(function (c) { return c.key === gItem.key; });
+
+            if (existingIdx !== -1) {
+                if (takeQty > 0) merged[existingIdx].qty += takeQty;
+            } else if (takeQty > 0 || product.stock <= 0) {
+                merged.push({
+                    key: gItem.key,
+                    productId: gItem.productId,
+                    configLabel: gItem.configLabel,
+                    qty: takeQty > 0 ? takeQty : addQty
+                });
+            }
+        });
+
+        writeStorage(userKey, merged);
+        writeStorage(STORAGE_KEYS.CART, []);
+    }
+
     function getCart() {
         ensureSeeded();
-        return readStorage(STORAGE_KEYS.CART, []);
+        return readStorage(getActiveCartStorageKey(), []);
     }
 
     function getCartDetailed() {
         const cart = getCart();
         const products = getProducts();
         const detailed = [];
+        const allocatedByProductId = {};
 
         cart.forEach(function (entry) {
             const prod = products.find(function (p) { return p.id === entry.productId; });
@@ -892,7 +1012,10 @@
                 { label: entry.configLabel || 'Tiêu chuẩn', extraPrice: 0 };
 
             const unitPrice = prod.price + (cfg.extraPrice || 0);
-            const qty = Math.max(1, Math.min(entry.qty, Math.max(1, prod.stock)));
+            const remainingStock = Math.max(0, prod.stock - (allocatedByProductId[prod.id] || 0));
+            const outOfStock = remainingStock <= 0;
+            const qty = outOfStock ? 0 : Math.max(1, Math.min(parseInt(entry.qty, 10) || 1, remainingStock));
+            allocatedByProductId[prod.id] = (allocatedByProductId[prod.id] || 0) + qty;
 
             detailed.push({
                 key: entry.key,
@@ -907,8 +1030,8 @@
                 qty: qty,
                 requestedQty: entry.qty,
                 stock: prod.stock,
-                lineTotal: unitPrice * qty,
-                outOfStock: prod.stock <= 0
+                lineTotal: outOfStock ? 0 : unitPrice * qty,
+                outOfStock: outOfStock
             });
         });
 
@@ -916,11 +1039,9 @@
     }
 
     function getCartCount() {
-        const cart = getCart();
-        const products = getProducts();
-        return cart.reduce(function (sum, item) {
-            const exists = products.some(function (p) { return p.id === item.productId; });
-            return exists ? sum + (parseInt(item.qty, 10) || 0) : sum;
+        const detailed = getCartDetailed();
+        return detailed.reduce(function (sum, item) {
+            return sum + (item.qty || 0);
         }, 0);
     }
 
@@ -960,7 +1081,7 @@
             });
         }
 
-        writeStorage(STORAGE_KEYS.CART, cart);
+        writeStorage(getActiveCartStorageKey(), cart);
         return { ok: true, cartCount: getCartCount(), product: product };
     }
 
@@ -973,19 +1094,28 @@
         const product = getProductById(cart[idx].productId);
         if (!product || product.stock <= 0) {
             cart.splice(idx, 1);
-            writeStorage(STORAGE_KEYS.CART, cart);
+            writeStorage(getActiveCartStorageKey(), cart);
             return { ok: false, error: 'Sản phẩm đã hết hàng hoặc không còn tồn tại.' };
         }
 
         const otherQtySameProduct = cart.reduce(function (sum, c, i) {
             return (i !== idx && c.productId === product.id) ? sum + c.qty : sum;
         }, 0);
-        const maxAllowed = Math.max(1, product.stock - otherQtySameProduct);
+        const remainingStock = product.stock - otherQtySameProduct;
+        if (remainingStock <= 0) {
+            cart.splice(idx, 1);
+            writeStorage(getActiveCartStorageKey(), cart);
+            return {
+                ok: false,
+                error: 'Kho chỉ còn ' + product.stock + ' sản phẩm "' + product.name + '".'
+            };
+        }
+        const maxAllowed = remainingStock;
 
         const targetQty = Math.max(1, parseInt(newQty, 10) || 1);
         if (targetQty > maxAllowed) {
             cart[idx].qty = maxAllowed;
-            writeStorage(STORAGE_KEYS.CART, cart);
+            writeStorage(getActiveCartStorageKey(), cart);
             return {
                 ok: false,
                 error: 'Số lượng vượt quá tồn kho hiện có (' + product.stock + ' sản phẩm).',
@@ -994,19 +1124,19 @@
         }
 
         cart[idx].qty = targetQty;
-        writeStorage(STORAGE_KEYS.CART, cart);
+        writeStorage(getActiveCartStorageKey(), cart);
         return { ok: true, qty: targetQty };
     }
 
     function removeCartItem(itemKey) {
         ensureSeeded();
         const cart = getCart().filter(function (c) { return c.key !== itemKey; });
-        writeStorage(STORAGE_KEYS.CART, cart);
+        writeStorage(getActiveCartStorageKey(), cart);
         return { ok: true };
     }
 
     function clearCart() {
-        writeStorage(STORAGE_KEYS.CART, []);
+        writeStorage(getActiveCartStorageKey(), []);
         return { ok: true };
     }
 
@@ -1035,7 +1165,13 @@
         } else if (voucher.type === 'percent') {
             discount = Math.min(voucher.maxDiscount, Math.round(subtotal * (voucher.value / 100)));
         } else if (voucher.type === 'shipping') {
-            discount = Math.min(shippingFee || 0, voucher.value);
+            if ((shippingFee || 0) <= 0) {
+                return {
+                    ok: false,
+                    error: 'Đơn hàng từ 5.000.000₫ đã được miễn phí vận chuyển mặc định.'
+                };
+            }
+            discount = Math.min(shippingFee, voucher.value);
         }
 
         return { ok: true, voucher: voucher, discountAmount: discount };
@@ -1160,6 +1296,12 @@
         const neededByProductId = {};
         for (let i = 0; i < detailedCart.length; i++) {
             const item = detailedCart[i];
+            if (item.outOfStock || item.qty <= 0) {
+                return {
+                    ok: false,
+                    error: 'Sản phẩm "' + item.name + '" hiện đã hết hàng hoặc không đủ tồn kho. Vui lòng xóa khỏi giỏ trước khi đặt.'
+                };
+            }
             neededByProductId[item.productId] = (neededByProductId[item.productId] || 0) + item.qty;
         }
 
@@ -1174,6 +1316,21 @@
             }
         }
 
+        const subtotal = detailedCart.reduce(function (sum, it) { return sum + it.lineTotal; }, 0);
+        const shippingFee = subtotal >= 5000000 ? 0 : 50000;
+        let discountAmount = 0;
+        let appliedVoucherCode = '';
+
+        const rawVoucherInput = String(orderInput.voucherCode || '').trim();
+        if (rawVoucherInput) {
+            const vRes = validateVoucher(rawVoucherInput, subtotal, shippingFee);
+            if (!vRes.ok) {
+                return { ok: false, error: vRes.error || 'Mã giảm giá không hợp lệ.' };
+            }
+            discountAmount = vRes.discountAmount;
+            appliedVoucherCode = vRes.voucher.code;
+        }
+
         // Deduct inventory
         rawProducts.forEach(function (prod) {
             if (neededByProductId[prod.id]) {
@@ -1181,19 +1338,6 @@
             }
         });
         writeStorage(STORAGE_KEYS.PRODUCTS, rawProducts);
-
-        const subtotal = detailedCart.reduce(function (sum, it) { return sum + it.lineTotal; }, 0);
-        const shippingFee = subtotal >= 5000000 ? 0 : 50000;
-        let discountAmount = 0;
-        let appliedVoucherCode = '';
-
-        if (orderInput.voucherCode) {
-            const vRes = validateVoucher(orderInput.voucherCode, subtotal, shippingFee);
-            if (vRes.ok) {
-                discountAmount = vRes.discountAmount;
-                appliedVoucherCode = vRes.voucher.code;
-            }
-        }
 
         const totalAmount = Math.max(0, subtotal + shippingFee - discountAmount);
         const currentUser = getCurrentUser();
@@ -1205,6 +1349,7 @@
 
         const isQR = paymentMethod === 'QR';
         const isCOD = paymentMethod === 'COD';
+        const isInstantPaid = !isQR && !isCOD;
         const newOrder = {
             id: orderId,
             userId: currentUser ? currentUser.id : null,
@@ -1216,8 +1361,8 @@
             paymentMethod: paymentMethod,
             paymentStatus: isQR ? 'awaiting_payment' : (isCOD ? 'unpaid' : 'paid'),
             paymentConfirmedAt: null,
-            paymentVerifiedAt: null,
-            paymentVerifiedBy: null,
+            paymentVerifiedAt: isInstantPaid ? now.toISOString() : null,
+            paymentVerifiedBy: isInstantPaid ? 'Hệ thống' : null,
             voucherCode: appliedVoucherCode,
             discountAmount: discountAmount,
             shippingFee: shippingFee,
@@ -1242,9 +1387,49 @@
         const orders = readStorage(STORAGE_KEYS.ORDERS, []);
         orders.unshift(newOrder);
         writeStorage(STORAGE_KEYS.ORDERS, orders);
+        if (!currentUser) {
+            recordGuestSessionOrderOffline(orderId);
+        }
         clearCart();
 
         return { ok: true, order: normalizeOrder(newOrder) };
+    }
+
+    function recordGuestSessionOrderOffline(orderId) {
+        try {
+            const key = 'techzone_guest_order_ids';
+            const raw = sessionStorage.getItem(key);
+            const list = raw ? JSON.parse(raw) : [];
+            const next = Array.isArray(list) ? list : [];
+            if (next.indexOf(orderId) === -1) next.push(orderId);
+            sessionStorage.setItem(key, JSON.stringify(next));
+        } catch (e) { /* ignore */ }
+    }
+
+    function claimGuestSessionOrdersOffline(userId) {
+        if (!userId) return;
+        try {
+            const key = 'techzone_guest_order_ids';
+            const raw = sessionStorage.getItem(key);
+            if (!raw) return;
+            const ids = JSON.parse(raw);
+            if (!Array.isArray(ids) || ids.length === 0) {
+                sessionStorage.removeItem(key);
+                return;
+            }
+            const orders = readStorage(STORAGE_KEYS.ORDERS, []);
+            let changed = false;
+            orders.forEach(function (o) {
+                if (!o.userId && ids.indexOf(o.id) !== -1) {
+                    o.userId = userId;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                writeStorage(STORAGE_KEYS.ORDERS, orders);
+            }
+            sessionStorage.removeItem(key);
+        } catch (e) { /* ignore */ }
     }
 
     function getOrders() {
@@ -1360,9 +1545,10 @@
         return { ok: true, order: normalizeOrder(orders[idx]) };
     }
 
-    function getAdminAnalytics() {
+    function getAdminAnalytics(targetYear) {
         const orders = getOrders();
         const products = getProducts();
+        const chartYear = parseInt(targetYear, 10) || new Date().getFullYear();
 
         const monthlyStats = [];
         for (let m = 1; m <= 12; m++) {
@@ -1380,6 +1566,7 @@
         let totalProfit = 0;
         let activeOrdersCount = 0;
         let pendingOrdersCount = 0;
+        let awaitingPaymentCount = 0;
         let totalItemsSold = 0;
 
         const soldByProductMap = {};
@@ -1388,18 +1575,32 @@
             if (order.status === 'pending') pendingOrdersCount++;
             if (order.status === 'cancelled') return;
 
+            const isConfirmed = order.paymentStatus === 'paid' ||
+                order.status === 'shipping' ||
+                order.status === 'completed';
+
+            if (!isConfirmed) {
+                awaitingPaymentCount++;
+                return;
+            }
+
             activeOrdersCount++;
             const orderRev = Number(order.totalAmount) || 0;
             const orderCost = (order.items || []).reduce(function (sum, it) {
                 return sum + (Number(it.costPrice) || Math.round(it.unitPrice * 0.85)) * (it.qty || 1);
             }, 0);
-            const orderProfit = Math.max(0, (Number(order.subtotal) || orderRev) - (Number(order.discountAmount) || 0) - orderCost);
+            const shippingDiscount = order.voucherCode === 'FREESHIP'
+                ? Math.min(Number(order.shippingFee) || 0, Number(order.discountAmount) || 0)
+                : 0;
+            const productDiscount = Math.max(0, (Number(order.discountAmount) || 0) - shippingDiscount);
+            const orderProfit = Math.max(0, (Number(order.subtotal) || orderRev) - productDiscount - orderCost);
 
             totalRevenue += orderRev;
             totalProfit += orderProfit;
 
             const dt = new Date(order.createdAt);
-            const monthIdx = isNaN(dt.getTime()) ? 10 : dt.getMonth();
+            const isMatchingYear = !isNaN(dt.getTime()) && dt.getFullYear() === chartYear;
+            const monthIdx = isMatchingYear ? dt.getMonth() : -1;
             let orderItemsCount = 0;
 
             (order.items || []).forEach(function (it) {
@@ -1435,7 +1636,7 @@
                 }
             });
 
-            if (monthlyStats[monthIdx]) {
+            if (monthIdx >= 0 && monthlyStats[monthIdx]) {
                 monthlyStats[monthIdx].revenue += orderRev;
                 monthlyStats[monthIdx].profit += orderProfit;
                 monthlyStats[monthIdx].orders += 1;
@@ -1448,10 +1649,12 @@
         });
 
         return {
+            chartYear: chartYear,
             totalRevenue: totalRevenue,
             totalProfit: totalProfit,
             activeOrdersCount: activeOrdersCount,
             pendingOrdersCount: pendingOrdersCount,
+            awaitingPaymentCount: awaitingPaymentCount,
             totalItemsSold: totalItemsSold,
             monthlyStats: monthlyStats,
             soldProducts: soldProducts
@@ -1726,6 +1929,8 @@
 
         // Products & Inventory
         getProducts: getProducts,
+        refreshProducts: function () { return Promise.resolve(getProducts()); },
+        queryProducts: queryProducts,
         getProductById: getProductById,
         getProductAvatar: getProductAvatar,
         addProduct: addProduct,

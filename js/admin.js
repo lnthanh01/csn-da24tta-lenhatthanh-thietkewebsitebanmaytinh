@@ -8,13 +8,39 @@
 (function () {
     'use strict';
 
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
         const root = document.getElementById('admin-root');
         if (!root || !window.TechZoneStore || !window.TechZoneUI) return;
+        if (window.TechZoneApiReady) {
+            try { await window.TechZoneApiReady; } catch (e) { /* ignore */ }
+        }
 
         const UI = window.TechZoneUI;
         let activeTab = 'overview';
         let chartMetric = 'revenue'; // 'revenue' | 'profit'
+        let selectedChartYear = new Date().getFullYear();
+
+        function getApiMode() {
+            return window.TechZoneApiMode || null;
+        }
+
+        function getBackendBadgeInfo() {
+            const api = getApiMode();
+            if (!api || !api.enabled) {
+                return {
+                    label: 'Offline (localStorage)',
+                    pillClass: 'is-offline',
+                    icon: 'fa-hard-drive',
+                    detail: 'Chưa kết nối PHP/MySQL'
+                };
+            }
+            return {
+                label: 'PHP + MySQL (PDO)',
+                pillClass: 'is-mysql',
+                icon: 'fa-server',
+                detail: 'Storefront & Admin: PHP + MySQL'
+            };
+        }
 
         // Modal helpers
         document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
@@ -40,16 +66,17 @@
         }
 
         // ==================== ACCESS GUARD ====================
-        const currentUser = TechZoneStore.getCurrentUser();
-        if (!currentUser || currentUser.role !== 'admin') {
+        let currentUser = TechZoneStore.getCurrentUser();
+
+        function renderAccessGate(user) {
             root.innerHTML =
                 '<div class="admin-access-gate">' +
                 '  <div class="admin-gate-card">' +
                 '    <div class="admin-gate-icon"><i class="fa-solid fa-shield-halved"></i></div>' +
                 '    <h2 style="font-size:22px;font-weight:800;margin-bottom:8px;">Khu Vực Dành Riêng Cho Quản Trị Viên</h2>' +
                 '    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:22px;">' +
-                       (currentUser
-                           ? 'Tài khoản <strong>' + UI.escapeHtml(currentUser.email) + '</strong> hiện là Thành viên, không có quyền truy cập trang Quản trị.'
+                       (user
+                           ? 'Tài khoản <strong>' + UI.escapeHtml(user.email) + '</strong> hiện là Thành viên, không có quyền truy cập trang Quản trị.'
                            : 'Vui lòng đăng nhập bằng tài khoản Quản trị viên (Admin) để xem doanh thu, quản lý sản phẩm, kho hàng và cấp lại mật khẩu.') +
                 '    </p>' +
                 '    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">' +
@@ -58,18 +85,33 @@
                 '    </div>' +
                 '  </div>' +
                 '</div>';
+        }
+
+        if (!currentUser || currentUser.role !== 'admin') {
+            renderAccessGate(currentUser);
             return;
         }
 
         // ==================== RENDER ADMIN SHELL ====================
-        function renderShell() {
-            const analytics = TechZoneStore.getAdminAnalytics();
-            const users = TechZoneStore.getUsersForAdmin();
-            const contacts = TechZoneStore.getContacts();
+        async function renderShell() {
+            currentUser = TechZoneStore.getCurrentUser();
+            if (!currentUser || currentUser.role !== 'admin') {
+                document.querySelectorAll('.tz-modal-backdrop.open').forEach(function (m) {
+                    m.classList.remove('open');
+                });
+                renderAccessGate(currentUser);
+                return;
+            }
+            const [analytics, users, contacts] = await Promise.all([
+                TechZoneStore.getAdminAnalytics(selectedChartYear),
+                TechZoneStore.getUsersForAdmin(),
+                TechZoneStore.getContacts()
+            ]);
             const siteSettings = TechZoneStore.getSiteSettings ? TechZoneStore.getSiteSettings() : { siteName: 'T-ZONE', logoUrl: 'assets/logo.png' };
             const resetReqCount = users.filter(function (u) { return Boolean(u.resetRequestedAt); }).length;
             const pendingContactsCount = contacts.filter(function (c) { return c.status === 'pending'; }).length;
             const adminInitial = (currentUser.fullName || 'A').trim().charAt(0).toUpperCase();
+            const badgeInfo = getBackendBadgeInfo();
 
             root.innerHTML =
                 '<div class="admin-layout">' +
@@ -87,7 +129,7 @@
                 '        <div class="admin-avatar">' + UI.escapeHtml(adminInitial) + '</div>' +
                 '        <div class="admin-profile-meta">' +
                 '          <h4>' + UI.escapeHtml(currentUser.fullName) + '</h4>' +
-                '          <span><i class="fa-solid fa-shield-check"></i> Quản trị viên hệ thống</span>' +
+                '          <span><i class="fa-solid fa-shield-halved"></i> Quản trị viên hệ thống</span>' +
                 '        </div>' +
                 '      </div>' +
                 '      <div class="admin-profile-actions">' +
@@ -125,6 +167,7 @@
 
                 '    <div class="admin-sidebar-footer">' +
                 '      <div><i class="fa-solid fa-lock"></i> Mật khẩu mã hóa Salted SHA-256</div>' +
+                '      <div style="margin-top:4px;color:#93c5fd;"><i class="fa-solid ' + badgeInfo.icon + '"></i> ' + UI.escapeHtml(badgeInfo.label) + '</div>' +
                 '      <div style="margin-top:4px;">' + UI.escapeHtml(siteSettings.siteName) + ' Admin Dashboard &bull; 2026</div>' +
                 '    </div>' +
                 '  </aside>' +
@@ -139,7 +182,10 @@
                 '          <p id="admin-page-subtitle">Theo dõi doanh thu, biểu đồ theo tháng và danh sách sản phẩm đã bán.</p>' +
                 '        </div>' +
                 '      </div>' +
-                '      <div style="display:flex;gap:10px;flex-wrap:wrap;">' +
+                '      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">' +
+                '        <div class="admin-db-pill ' + badgeInfo.pillClass + '" id="admin-db-status-pill" title="' + UI.escapeHtml(badgeInfo.detail) + '">' +
+                '          <i class="fa-solid ' + badgeInfo.icon + '"></i> <span>' + UI.escapeHtml(badgeInfo.label) + '</span>' +
+                '        </div>' +
                 '        <button type="button" class="btn btn-primary" id="admin-quick-add-product" style="padding:9px 16px;font-size:13.5px;">' +
                 '          <i class="fa-solid fa-plus"></i> Thêm sản phẩm mới' +
                 '        </button>' +
@@ -175,8 +221,8 @@
 
             const logoutBtn = document.getElementById('admin-btn-logout');
             if (logoutBtn) {
-                logoutBtn.addEventListener('click', function () {
-                    TechZoneStore.logout();
+                logoutBtn.addEventListener('click', async function () {
+                    await TechZoneStore.logout();
                     window.location.href = 'dang-nhap.html';
                 });
             }
@@ -223,10 +269,15 @@
         }
 
         // ==================== TAB 1: OVERVIEW (WIREFRAME IMAGE 2) ====================
-        function renderOverviewTab(container) {
-            const analytics = TechZoneStore.getAdminAnalytics();
+        async function renderOverviewTab(container) {
+            if (typeof TechZoneStore.refreshProducts === 'function') {
+                await TechZoneStore.refreshProducts(true);
+            }
+            const analytics = await TechZoneStore.getAdminAnalytics(selectedChartYear);
             const inv = TechZoneStore.getInventorySummary();
             const currentMonthNum = new Date().getMonth() + 1;
+            const thisYear = new Date().getFullYear();
+            const yearChoices = Array.from(new Set([thisYear - 1, thisYear, thisYear + 1, 2025, 2026, selectedChartYear])).sort();
 
             const maxMetricVal = Math.max(
                 1,
@@ -297,7 +348,7 @@
                 '      <div>' +
                 '        <div class="kpi-label">Tổng Doanh Thu</div>' +
                 '        <div class="kpi-value">' + UI.formatVND(analytics.totalRevenue) + '</div>' +
-                '        <div class="kpi-sub">Từ ' + analytics.activeOrdersCount + ' đơn hợp lệ</div>' +
+                '        <div class="kpi-sub">Từ ' + analytics.activeOrdersCount + ' đơn đã xác nhận' + (analytics.awaitingPaymentCount > 0 ? ' (' + analytics.awaitingPaymentCount + ' chờ duyệt/CK)' : '') + '</div>' +
                 '      </div>' +
                 '    </div>' +
                 '    <div class="kpi-box">' +
@@ -309,7 +360,7 @@
                 '      </div>' +
                 '    </div>' +
                 '    <div class="kpi-box">' +
-                '      <div class="kpi-icon amber"><i class="fa-solid fa-box-check"></i></div>' +
+                '      <div class="kpi-icon amber"><i class="fa-solid fa-bag-shopping"></i></div>' +
                 '      <div>' +
                 '        <div class="kpi-label">Sản Phẩm Đã Bán</div>' +
                 '        <div class="kpi-value">' + analytics.totalItemsSold + ' chiếc</div>' +
@@ -330,8 +381,13 @@
                 '<!-- MIDDLE BOX: BIỂU ĐỒ DOANH THU CÁC THÁNG -->' +
                 '<section class="admin-card">' +
                 '  <div class="admin-card-header">' +
-                '    <h2><i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> Biểu Đồ Doanh Thu Các Tháng (Năm 2026)</h2>' +
+                '    <h2><i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> Biểu Đồ Doanh Thu Các Tháng (Năm ' + analytics.chartYear + ')</h2>' +
                 '    <div class="chart-controls">' +
+                '      <select id="overview-chart-year" class="tz-select" style="padding:6px 10px;font-size:12.5px;width:auto;" aria-label="Chọn năm thống kê">' +
+                         yearChoices.map(function (yr) {
+                             return '<option value="' + yr + '"' + (yr === analytics.chartYear ? ' selected' : '') + '>Năm ' + yr + '</option>';
+                         }).join('') +
+                '      </select>' +
                 '      <button type="button" class="chart-mode-btn' + (chartMetric === 'revenue' ? ' active' : '') + '" data-chart-metric="revenue">Doanh thu</button>' +
                 '      <button type="button" class="chart-mode-btn' + (chartMetric === 'profit' ? ' active' : '') + '" data-chart-metric="profit">Lợi nhuận</button>' +
                 '    </div>' +
@@ -341,7 +397,7 @@
                 '  </div>' +
                 '  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:12.5px;color:var(--text-muted);flex-wrap:wrap;gap:8px;">' +
                 '    <span><i class="fa-solid fa-circle-info"></i> Di chuột lên từng cột để xem doanh thu, lợi nhuận và số đơn chi tiết của tháng đó.</span>' +
-                '    <span>Cột màu đỏ là tháng hiện tại (T' + currentMonthNum + '/2026)</span>' +
+                '    <span>Cột màu đỏ là tháng hiện tại (T' + currentMonthNum + '/' + analytics.chartYear + ')</span>' +
                 '  </div>' +
                 '</section>' +
 
@@ -375,13 +431,21 @@
                 });
             });
 
+            const yearSelect = document.getElementById('overview-chart-year');
+            if (yearSelect) {
+                yearSelect.addEventListener('change', function () {
+                    selectedChartYear = parseInt(yearSelect.value, 10) || new Date().getFullYear();
+                    renderOverviewTab(container);
+                });
+            }
+
             const soldSearch = document.getElementById('overview-sold-search');
             const soldTable = document.getElementById('overview-sold-table');
             if (soldSearch && soldTable) {
                 soldSearch.addEventListener('input', function () {
-                    const q = soldSearch.value.trim().toLowerCase();
+                    const q = UI.normalizeSearchText(soldSearch.value);
                     soldTable.querySelectorAll('tbody tr').forEach(function (tr) {
-                        tr.style.display = tr.textContent.toLowerCase().indexOf(q) !== -1 ? '' : 'none';
+                        tr.style.display = UI.normalizeSearchText(tr.textContent).indexOf(q) !== -1 ? '' : 'none';
                     });
                 });
             }
@@ -415,77 +479,23 @@
             }).join('');
         }
 
-        function renderProductsTab(container) {
-            const products = TechZoneStore.getProducts();
-            const inv = TechZoneStore.getInventorySummary();
-
-            const filtered = products.filter(function (p) {
-                if (prodCatFilter !== 'all' && p.category !== prodCatFilter && p.subCategory !== prodCatFilter) return false;
-                if (prodStockFilter === 'out' && p.stock > 0) return false;
-                if (prodStockFilter === 'low' && (p.stock <= 0 || p.stock > 5)) return false;
-                if (prodStockFilter === 'ok' && p.stock <= 5) return false;
-                if (prodSearchVal) {
-                    const text = (p.name + ' ' + p.sku + ' ' + p.brand).toLowerCase();
-                    if (text.indexOf(prodSearchVal.toLowerCase()) === -1) return false;
-                }
-                return true;
-            });
-
-            const rowsHtml = filtered.length === 0
-                ? '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Không có sản phẩm nào phù hợp điều kiện lọc.</td></tr>'
-                : filtered.map(function (p) {
-                    const avatar = TechZoneStore.getProductAvatar(p);
-                    const stockBadge = p.stock <= 0
-                        ? '<span class="status-badge status-cancelled">Hết hàng</span>'
-                        : (p.stock <= 5
-                            ? '<span class="status-badge status-pending">Sắp hết (' + p.stock + ')</span>'
-                            : '<span class="status-badge status-completed">Còn ' + p.stock + ' sp</span>');
-                    const catTitle = CATEGORY_LABELS[p.category] || p.category;
-                    const subTitle = p.subCategory && CATEGORY_LABELS[p.subCategory] ? CATEGORY_LABELS[p.subCategory] : '';
-
-                    return (
-                        '<tr>' +
-                        '  <td>' +
-                        '    <div class="table-prod-cell">' +
-                        '      <img src="' + UI.escapeHtml(UI.getAssetUrl(avatar)) + '" alt="" class="table-prod-thumb">' +
-                        '      <div>' +
-                        '        <strong style="display:block;max-width:290px;">' + UI.escapeHtml(p.name) + '</strong>' +
-                        '        <small style="color:var(--text-muted);">' + UI.escapeHtml(p.sku) + ' &bull; ' + UI.escapeHtml(p.brand) + ' &bull; <span style="color:var(--primary);font-weight:600;">' + p.images.length + ' ảnh</span></small>' +
-                        '      </div>' +
-                        '    </div>' +
-                        '  </td>' +
-                        '  <td><strong>' + UI.escapeHtml(catTitle) + '</strong>' + (subTitle ? '<br><small style="color:var(--text-muted);">' + UI.escapeHtml(subTitle) + '</small>' : '') + '</td>' +
-                        '  <td>' +
-                        '    <strong style="color:var(--accent);display:block;">' + UI.formatVND(p.price) + '</strong>' +
-                        '    <small style="color:var(--text-muted);">Vốn: ' + UI.formatVND(p.costPrice) + '</small>' +
-                        '  </td>' +
-                        '  <td>' +
-                        '    <div style="display:flex;flex-direction:column;gap:6px;">' +
-                               stockBadge +
-                        '      <div class="stock-inline-ctrl">' +
-                        '        <button type="button" class="stock-btn" data-stock-delta="-1" data-pid="' + UI.escapeHtml(p.id) + '" title="Giảm 1">-</button>' +
-                        '        <input type="number" min="0" class="stock-num-input" value="' + p.stock + '" data-stock-set="' + UI.escapeHtml(p.id) + '" aria-label="Số lượng kho">' +
-                        '        <button type="button" class="stock-btn" data-stock-delta="1" data-pid="' + UI.escapeHtml(p.id) + '" title="Tăng 1">+</button>' +
-                        '      </div>' +
-                        '    </div>' +
-                        '  </td>' +
-                        '  <td>' + (p.reviewCount > 0 ? p.rating.toFixed(1) + '★ (' + p.reviewCount + ')' : '<span style="color:var(--text-muted);">Chưa có</span>') + '</td>' +
-                        '  <td>' +
-                        '    <div class="action-btns-group">' +
-                        '      <button type="button" class="btn-sm primary" data-edit-product="' + UI.escapeHtml(p.id) + '"><i class="fa-solid fa-pen-to-square"></i> Sửa &amp; Bộ ảnh</button>' +
-                        '      <button type="button" class="btn-sm danger" data-delete-product="' + UI.escapeHtml(p.id) + '"><i class="fa-solid fa-trash"></i> Xóa</button>' +
-                        '    </div>' +
-                        '  </td>' +
-                        '</tr>'
-                    );
-                }).join('');
+        async function renderProductsTab(container) {
+            if (typeof TechZoneStore.refreshProducts === 'function') {
+                await TechZoneStore.refreshProducts(true);
+            }
+            function getInvKpisHtml() {
+                const inv = TechZoneStore.getInventorySummary();
+                return (
+                    '  <div class="kpi-box"><div class="kpi-icon blue"><i class="fa-solid fa-boxes-stacked"></i></div><div><div class="kpi-label">Tổng Mẫu Sản Phẩm</div><div class="kpi-value">' + inv.totalSKUs + ' SKU</div></div></div>' +
+                    '  <div class="kpi-box"><div class="kpi-icon green"><i class="fa-solid fa-cubes"></i></div><div><div class="kpi-label">Tổng Tồn Kho Hiện Có</div><div class="kpi-value">' + inv.totalUnits + ' chiếc</div></div></div>' +
+                    '  <div class="kpi-box"><div class="kpi-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="kpi-label">Sản Phẩm Sắp Hết (≤5)</div><div class="kpi-value">' + inv.lowStock + ' SKU</div></div></div>' +
+                    '  <div class="kpi-box"><div class="kpi-icon rose"><i class="fa-solid fa-circle-xmark"></i></div><div><div class="kpi-label">Đã Hết Hàng (0)</div><div class="kpi-value">' + inv.outOfStock + ' SKU</div></div></div>'
+                );
+            }
 
             container.innerHTML =
-                '<div class="kpi-grid" style="margin-bottom:20px;">' +
-                '  <div class="kpi-box"><div class="kpi-icon blue"><i class="fa-solid fa-boxes-stacked"></i></div><div><div class="kpi-label">Tổng Mẫu Sản Phẩm</div><div class="kpi-value">' + inv.totalSKUs + ' SKU</div></div></div>' +
-                '  <div class="kpi-box"><div class="kpi-icon green"><i class="fa-solid fa-cubes"></i></div><div><div class="kpi-label">Tổng Tồn Kho Hiện Có</div><div class="kpi-value">' + inv.totalUnits + ' chiếc</div></div></div>' +
-                '  <div class="kpi-box"><div class="kpi-icon amber"><i class="fa-solid fa-triangle-exclamation"></i></div><div><div class="kpi-label">Sản Phẩm Sắp Hết (≤5)</div><div class="kpi-value">' + inv.lowStock + ' SKU</div></div></div>' +
-                '  <div class="kpi-box"><div class="kpi-icon rose"><i class="fa-solid fa-circle-xmark"></i></div><div><div class="kpi-label">Đã Hết Hàng (0)</div><div class="kpi-value">' + inv.outOfStock + ' SKU</div></div></div>' +
+                '<div class="kpi-grid" id="admin-prod-kpis" style="margin-bottom:20px;">' +
+                   getInvKpisHtml() +
                 '</div>' +
 
                 '<section class="admin-card">' +
@@ -500,9 +510,14 @@
                 '        <option value="out"' + (prodStockFilter === 'out' ? ' selected' : '') + '>Hết hàng (0)</option>' +
                 '      </select>' +
                 '    </div>' +
-                '    <button type="button" class="btn btn-primary" id="admin-btn-add-prod" style="padding:9px 18px;font-size:13.5px;">' +
-                '      <i class="fa-solid fa-plus"></i> Thêm Sản Phẩm Mới' +
-                '    </button>' +
+                '    <div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+                '      <button type="button" class="btn btn-outline" id="admin-btn-refresh-stock" style="padding:9px 14px;font-size:13.5px;" title="Tải lại tồn kho mới nhất từ CSDL">' +
+                '        <i class="fa-solid fa-arrows-rotate"></i> Làm mới kho' +
+                '      </button>' +
+                '      <button type="button" class="btn btn-primary" id="admin-btn-add-prod" style="padding:9px 18px;font-size:13.5px;">' +
+                '        <i class="fa-solid fa-plus"></i> Thêm Sản Phẩm Mới' +
+                '      </button>' +
+                '    </div>' +
                 '  </div>' +
 
                 '  <div class="admin-table-wrap">' +
@@ -517,37 +532,168 @@
                 '          <th>Thao tác</th>' +
                 '        </tr>' +
                 '      </thead>' +
-                '      <tbody>' + rowsHtml + '</tbody>' +
+                '      <tbody id="admin-products-tbody"></tbody>' +
                 '    </table>' +
                 '  </div>' +
                 '</section>';
+
+            function renderProductRows() {
+                const kpiEl = document.getElementById('admin-prod-kpis');
+                if (kpiEl) kpiEl.innerHTML = getInvKpisHtml();
+
+                const tbodyEl = document.getElementById('admin-products-tbody');
+                if (!tbodyEl) return;
+
+                const products = TechZoneStore.getProducts();
+                const filtered = products.filter(function (p) {
+                    if (prodCatFilter !== 'all' && p.category !== prodCatFilter && p.subCategory !== prodCatFilter) return false;
+                    if (prodStockFilter === 'out' && p.stock > 0) return false;
+                    if (prodStockFilter === 'low' && (p.stock <= 0 || p.stock > 5)) return false;
+                    if (prodStockFilter === 'ok' && p.stock <= 5) return false;
+                    if (prodSearchVal) {
+                        const text = UI.normalizeSearchText(p.name + ' ' + p.sku + ' ' + p.brand);
+                        if (text.indexOf(UI.normalizeSearchText(prodSearchVal)) === -1) return false;
+                    }
+                    return true;
+                });
+
+                tbodyEl.innerHTML = filtered.length === 0
+                    ? '<tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Không có sản phẩm nào phù hợp điều kiện lọc.</td></tr>'
+                    : filtered.map(function (p) {
+                        const avatar = TechZoneStore.getProductAvatar(p);
+                        const stockBadge = p.stock <= 0
+                            ? '<span class="status-badge status-cancelled">Hết hàng</span>'
+                            : (p.stock <= 5
+                                ? '<span class="status-badge status-pending">Sắp hết (' + p.stock + ')</span>'
+                                : '<span class="status-badge status-completed">Còn ' + p.stock + ' sp</span>');
+                        const catTitle = CATEGORY_LABELS[p.category] || p.category;
+                        const subTitle = p.subCategory && CATEGORY_LABELS[p.subCategory] ? CATEGORY_LABELS[p.subCategory] : '';
+
+                        return (
+                            '<tr>' +
+                            '  <td>' +
+                            '    <div class="table-prod-cell">' +
+                            '      <img src="' + UI.escapeHtml(UI.getAssetUrl(avatar)) + '" alt="" class="table-prod-thumb">' +
+                            '      <div>' +
+                            '        <strong style="display:block;max-width:290px;">' + UI.escapeHtml(p.name) + '</strong>' +
+                            '        <small style="color:var(--text-muted);">' + UI.escapeHtml(p.sku) + ' &bull; ' + UI.escapeHtml(p.brand) + ' &bull; <span style="color:var(--primary);font-weight:600;">' + p.images.length + ' ảnh</span></small>' +
+                            '      </div>' +
+                            '    </div>' +
+                            '  </td>' +
+                            '  <td><strong>' + UI.escapeHtml(catTitle) + '</strong>' + (subTitle ? '<br><small style="color:var(--text-muted);">' + UI.escapeHtml(subTitle) + '</small>' : '') + '</td>' +
+                            '  <td>' +
+                            '    <strong style="color:var(--accent);display:block;">' + UI.formatVND(p.price) + '</strong>' +
+                            '    <small style="color:var(--text-muted);">Vốn: ' + UI.formatVND(p.costPrice) + '</small>' +
+                            '  </td>' +
+                            '  <td>' +
+                            '    <div style="display:flex;flex-direction:column;gap:6px;">' +
+                                   stockBadge +
+                            '      <div class="stock-inline-ctrl">' +
+                            '        <button type="button" class="stock-btn" data-stock-delta="-1" data-pid="' + UI.escapeHtml(p.id) + '" title="Giảm 1">-</button>' +
+                            '        <input type="number" min="0" class="stock-num-input" value="' + p.stock + '" data-stock-set="' + UI.escapeHtml(p.id) + '" aria-label="Số lượng kho">' +
+                            '        <button type="button" class="stock-btn" data-stock-delta="1" data-pid="' + UI.escapeHtml(p.id) + '" title="Tăng 1">+</button>' +
+                            '      </div>' +
+                            '    </div>' +
+                            '  </td>' +
+                            '  <td>' + (p.reviewCount > 0 ? p.rating.toFixed(1) + '★ (' + p.reviewCount + ')' : '<span style="color:var(--text-muted);">Chưa có</span>') + '</td>' +
+                            '  <td>' +
+                            '    <div class="action-btns-group">' +
+                            '      <button type="button" class="btn-sm primary" data-edit-product="' + UI.escapeHtml(p.id) + '"><i class="fa-solid fa-pen-to-square"></i> Sửa &amp; Bộ ảnh</button>' +
+                            '      <button type="button" class="btn-sm danger" data-delete-product="' + UI.escapeHtml(p.id) + '"><i class="fa-solid fa-trash"></i> Xóa</button>' +
+                            '    </div>' +
+                            '  </td>' +
+                            '</tr>'
+                        );
+                    }).join('');
+
+                tbodyEl.querySelectorAll('[data-stock-delta]').forEach(function (btn) {
+                    btn.addEventListener('click', async function () {
+                        const pid = btn.getAttribute('data-pid');
+                        const delta = parseInt(btn.getAttribute('data-stock-delta'), 10);
+                        const res = await TechZoneStore.adjustProductStock(pid, delta);
+                        if (res && !res.ok) {
+                            UI.showToast(res.error || 'Không thể cập nhật tồn kho.', 'error');
+                            return;
+                        }
+                        UI.showToast('Đã cập nhật tồn kho sản phẩm.', 'success');
+                        
+                        renderProductRows();
+                    });
+                });
+
+                tbodyEl.querySelectorAll('[data-stock-set]').forEach(function (inp) {
+                    inp.addEventListener('change', async function () {
+                        const pid = inp.getAttribute('data-stock-set');
+                        const qty = Math.max(0, parseInt(inp.value, 10) || 0);
+                        const res = await TechZoneStore.setProductStock(pid, qty);
+                        if (res && !res.ok) {
+                            UI.showToast(res.error || 'Không thể cập nhật tồn kho.', 'error');
+                            return;
+                        }
+                        UI.showToast('Đã đặt số lượng tồn kho: ' + qty, 'success');
+                        
+                        renderProductRows();
+                    });
+                });
+
+                tbodyEl.querySelectorAll('[data-edit-product]').forEach(function (btn) {
+                    btn.addEventListener('click', function () {
+                        openProductEditorModal(btn.getAttribute('data-edit-product'));
+                    });
+                });
+
+                tbodyEl.querySelectorAll('[data-delete-product]').forEach(function (btn) {
+                    btn.addEventListener('click', async function () {
+                        const pid = btn.getAttribute('data-delete-product');
+                        const prod = TechZoneStore.getProductById(pid);
+                        if (!prod) return;
+                        if (!window.confirm('Bạn có chắc chắn muốn xóa sản phẩm "' + prod.name + '" khỏi hệ thống?')) return;
+                        const res = await TechZoneStore.deleteProduct(pid);
+                        if (res && res.ok) {
+                            UI.showToast('Đã xóa sản phẩm "' + prod.name + '".', 'info');
+                            
+                            renderProductRows();
+                        } else {
+                            UI.showToast((res && res.error) || 'Không thể xóa.', 'error');
+                        }
+                    });
+                });
+            }
 
             const searchEl = document.getElementById('admin-prod-search');
             const catEl = document.getElementById('admin-prod-cat');
             const stockEl = document.getElementById('admin-prod-stock');
             const addBtn = document.getElementById('admin-btn-add-prod');
+            const refreshStockBtn = document.getElementById('admin-btn-refresh-stock');
+
+            if (refreshStockBtn) {
+                refreshStockBtn.addEventListener('click', async function () {
+                    refreshStockBtn.disabled = true;
+                    if (typeof TechZoneStore.refreshProducts === 'function') {
+                        await TechZoneStore.refreshProducts(true);
+                    }
+                    renderProductRows();
+                    refreshStockBtn.disabled = false;
+                    UI.showToast('Đã đồng bộ tồn kho mới nhất.', 'info');
+                });
+            }
 
             if (searchEl) {
                 searchEl.addEventListener('input', function () {
                     prodSearchVal = searchEl.value;
-                    renderProductsTab(container);
-                    const nextSearch = document.getElementById('admin-prod-search');
-                    if (nextSearch) {
-                        nextSearch.focus();
-                        nextSearch.setSelectionRange(prodSearchVal.length, prodSearchVal.length);
-                    }
+                    renderProductRows();
                 });
             }
             if (catEl) {
                 catEl.addEventListener('change', function () {
                     prodCatFilter = catEl.value;
-                    renderProductsTab(container);
+                    renderProductRows();
                 });
             }
             if (stockEl) {
                 stockEl.addEventListener('change', function () {
                     prodStockFilter = stockEl.value;
-                    renderProductsTab(container);
+                    renderProductRows();
                 });
             }
             if (addBtn) {
@@ -556,47 +702,7 @@
                 });
             }
 
-            container.querySelectorAll('[data-stock-delta]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const pid = btn.getAttribute('data-pid');
-                    const delta = parseInt(btn.getAttribute('data-stock-delta'), 10);
-                    TechZoneStore.adjustProductStock(pid, delta);
-                    UI.showToast('Đã cập nhật tồn kho sản phẩm.', 'success');
-                    renderProductsTab(container);
-                });
-            });
-
-            container.querySelectorAll('[data-stock-set]').forEach(function (inp) {
-                inp.addEventListener('change', function () {
-                    const pid = inp.getAttribute('data-stock-set');
-                    const qty = Math.max(0, parseInt(inp.value, 10) || 0);
-                    TechZoneStore.setProductStock(pid, qty);
-                    UI.showToast('Đã đặt số lượng tồn kho: ' + qty, 'success');
-                    renderProductsTab(container);
-                });
-            });
-
-            container.querySelectorAll('[data-edit-product]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    openProductEditorModal(btn.getAttribute('data-edit-product'));
-                });
-            });
-
-            container.querySelectorAll('[data-delete-product]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const pid = btn.getAttribute('data-delete-product');
-                    const prod = TechZoneStore.getProductById(pid);
-                    if (!prod) return;
-                    if (!window.confirm('Bạn có chắc chắn muốn xóa sản phẩm "' + prod.name + '" khỏi hệ thống?')) return;
-                    const res = TechZoneStore.deleteProduct(pid);
-                    if (res.ok) {
-                        UI.showToast('Đã xóa sản phẩm "' + prod.name + '".', 'info');
-                        renderProductsTab(container);
-                    } else {
-                        UI.showToast(res.error || 'Không thể xóa.', 'error');
-                    }
-                });
-            });
+            renderProductRows();
         }
 
         // ==================== PRODUCT & GALLERY / AVATAR MODAL ====================
@@ -605,8 +711,14 @@
             const maxDim = opts.maxDim || 720;
             const preservePng = Boolean(opts.preservePng) && /^image\/png$/i.test(file.type || '');
             const reader = new FileReader();
+            reader.onerror = function () {
+                UI.showToast('Không thể đọc tệp ảnh đã chọn.', 'error');
+            };
             reader.onload = function (ev) {
                 const img = new Image();
+                img.onerror = function () {
+                    UI.showToast('Tệp "' + (file.name || 'ảnh') + '" không phải định dạng ảnh hợp lệ.', 'error');
+                };
                 img.onload = function () {
                     let w = img.width;
                     let h = img.height;
@@ -692,6 +804,16 @@
             const configsText = product && product.configs
                 ? product.configs.map(function (c) { return c.label + '|' + (c.extraPrice || 0); }).join('\n')
                 : 'Tiêu chuẩn (Nguyên bản)|0';
+
+            const currentComponents = product && Array.isArray(product.components) ? product.components : [];
+            const componentCheckboxesHtml = (typeof COMPONENT_OPTIONS !== 'undefined' ? COMPONENT_OPTIONS : []).map(function (comp) {
+                const checked = currentComponents.indexOf(comp.id) !== -1 ? ' checked' : '';
+                return (
+                    '<label style="display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border:1px solid var(--border-color);border-radius:6px;background:#fff;font-size:12.5px;font-weight:600;cursor:pointer;margin:0;">' +
+                    '  <input type="checkbox" name="ap-components" value="' + UI.escapeHtml(comp.id) + '"' + checked + '> ' + UI.escapeHtml(comp.label) +
+                    '</label>'
+                );
+            }).join('');
 
             bodyEl.innerHTML =
                 '<form id="admin-product-form">' +
@@ -788,7 +910,14 @@
                 '        </div>' +
                 '      </div>' +
                 '      <div class="gallery-thumbs-grid" id="ap-gallery-grid"></div>' +
-                '      <small style="display:block;margin-top:8px;color:var(--text-muted);">Bấm nút <strong>"Chọn làm đại diện"</strong> trên ảnh bất kỳ để đặt làm ảnh hiển thị chính ngoài danh sách sản phẩm.</small>' +
+                '      <small style="display:block;margin-top:8px;color:var(--text-muted);">Bấm nút <strong>"Làm đại diện"</strong> trên ảnh bất kỳ để đặt làm ảnh hiển thị chính ngoài danh sách sản phẩm.</small>' +
+                '    </div>' +
+                '  </div>' +
+
+                '  <div class="tz-field">' +
+                '    <label><i class="fa-solid fa-microchip" style="color:var(--primary);"></i> Thẻ linh kiện / cấu hình (phục vụ bộ lọc trên trang Sản phẩm)</label>' +
+                '    <div style="display:flex;flex-wrap:wrap;gap:8px;padding:12px;border:1px solid var(--border-color);border-radius:var(--radius-sm);background:#f8fafc;">' +
+                       componentCheckboxesHtml +
                 '    </div>' +
                 '  </div>' +
 
@@ -917,7 +1046,7 @@
 
             const form = document.getElementById('admin-product-form');
             if (form) {
-                form.addEventListener('submit', function (e) {
+                form.addEventListener('submit', async function (e) {
                     e.preventDefault();
                     const specsObj = {};
                     document.getElementById('ap-specs-text').value.split('\n').forEach(function (line) {
@@ -943,7 +1072,10 @@
                     const rawDesc = document.getElementById('ap-desc').value.trim();
                     const formattedDesc = rawDesc && rawDesc.indexOf('<') === -1
                         ? '<p>' + UI.escapeHtml(rawDesc) + '</p>'
-                        : rawDesc;
+                        : UI.sanitizeHtml(rawDesc);
+
+                    const selectedComponents = Array.from(form.querySelectorAll('input[name="ap-components"]:checked'))
+                        .map(function (cb) { return cb.value; });
 
                     const payload = {
                         name: document.getElementById('ap-name').value.trim(),
@@ -951,6 +1083,7 @@
                         category: document.getElementById('ap-category').value,
                         subCategory: document.getElementById('ap-subcategory').value,
                         brand: document.getElementById('ap-brand').value.trim(),
+                        components: selectedComponents,
                         price: Number(document.getElementById('ap-price').value) || 0,
                         oldPrice: Number(document.getElementById('ap-old-price').value) || 0,
                         costPrice: Number(document.getElementById('ap-cost-price').value) || 0,
@@ -967,16 +1100,17 @@
                     };
 
                     const res = isEdit
-                        ? TechZoneStore.updateProduct(product.id, payload)
-                        : TechZoneStore.addProduct(payload);
+                        ? await TechZoneStore.updateProduct(product.id, payload)
+                        : await TechZoneStore.addProduct(payload);
 
-                    if (!res.ok) {
-                        UI.showToast(res.error || 'Lỗi lưu sản phẩm.', 'error');
+                    if (!res || !res.ok) {
+                        UI.showToast((res && res.error) || 'Lỗi lưu sản phẩm.', 'error');
                         return;
                     }
 
                     closeModal('admin-product-modal');
                     UI.showToast(isEdit ? 'Đã cập nhật sản phẩm & bộ ảnh!' : 'Đã thêm sản phẩm mới vào kho!', 'success');
+                    
                     activeTab = 'products';
                     renderShell();
                 });
@@ -1004,8 +1138,8 @@
             return '<span class="status-badge status-unpaid-cod">Thu tiền COD</span>';
         }
 
-        function renderOrdersTab(container) {
-            const orders = TechZoneStore.getOrders();
+        async function renderOrdersTab(container) {
+            const orders = await TechZoneStore.getOrders();
             const pendingVerificationCount = orders.filter(function (o) {
                 return o.status !== 'cancelled' && o.paymentStatus === 'pending_verification';
             }).length;
@@ -1119,36 +1253,38 @@
             }
 
             container.querySelectorAll('[data-verify-payment]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', async function () {
                     const oid = btn.getAttribute('data-verify-payment');
-                    const res = TechZoneStore.verifyOrderPayment(oid);
-                    if (res.ok) {
+                    const res = await TechZoneStore.verifyOrderPayment(oid);
+                    if (res && res.ok) {
                         UI.showToast('Đã xác nhận đơn #' + oid + ' thanh toán thành công!', 'success');
+                        
                         renderShell();
                     } else {
-                        UI.showToast(res.error || 'Không thể xác nhận thanh toán.', 'error');
+                        UI.showToast((res && res.error) || 'Không thể xác nhận thanh toán.', 'error');
                     }
                 });
             });
 
             container.querySelectorAll('[data-order-status]').forEach(function (sel) {
-                sel.addEventListener('change', function () {
+                sel.addEventListener('change', async function () {
                     const oid = sel.getAttribute('data-order-status');
-                    const res = TechZoneStore.updateOrderStatus(oid, sel.value);
-                    if (res.ok) {
+                    const res = await TechZoneStore.updateOrderStatus(oid, sel.value);
+                    if (res && res.ok) {
                         UI.showToast('Đã cập nhật trạng thái đơn #' + oid, 'success');
+                        
                         renderShell();
                     } else {
-                        UI.showToast(res.error || 'Không thể cập nhật trạng thái.', 'error');
+                        UI.showToast((res && res.error) || 'Không thể cập nhật trạng thái.', 'error');
                         renderOrdersTab(container);
                     }
                 });
             });
 
             container.querySelectorAll('[data-view-order]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
+                btn.addEventListener('click', async function () {
                     const oid = btn.getAttribute('data-view-order');
-                    const order = TechZoneStore.getOrderById(oid);
+                    const order = await TechZoneStore.getOrderById(oid);
                     if (!order) return;
                     const titleEl = document.getElementById('admin-order-modal-title');
                     const bodyEl = document.getElementById('admin-order-modal-body');
@@ -1187,14 +1323,15 @@
 
                         const modalVerifyBtn = document.getElementById('modal-verify-payment-btn');
                         if (modalVerifyBtn) {
-                            modalVerifyBtn.addEventListener('click', function () {
-                                const res = TechZoneStore.verifyOrderPayment(order.id);
-                                if (res.ok) {
+                            modalVerifyBtn.addEventListener('click', async function () {
+                                const res = await TechZoneStore.verifyOrderPayment(order.id);
+                                if (res && res.ok) {
                                     UI.showToast('Đã xác nhận đơn #' + order.id + ' thanh toán thành công!', 'success');
+                                    
                                     closeModal('admin-order-modal');
                                     renderShell();
                                 } else {
-                                    UI.showToast(res.error || 'Không thể xác nhận thanh toán.', 'error');
+                                    UI.showToast((res && res.error) || 'Không thể xác nhận thanh toán.', 'error');
                                 }
                             });
                         }
@@ -1205,8 +1342,8 @@
         }
 
         // ==================== TAB 4: USERS & PASSWORD RESET ONLY ====================
-        function renderUsersTab(container) {
-            const users = TechZoneStore.getUsersForAdmin();
+        async function renderUsersTab(container) {
+            const users = await TechZoneStore.getUsersForAdmin();
 
             const rowsHtml = users.map(function (u) {
                 const roleBadge = u.role === 'admin'
@@ -1285,13 +1422,14 @@
             });
 
             container.querySelectorAll('[data-toggle-lock]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    const res = TechZoneStore.toggleUserStatus(btn.getAttribute('data-toggle-lock'));
-                    if (res.ok) {
+                btn.addEventListener('click', async function () {
+                    const res = await TechZoneStore.toggleUserStatus(btn.getAttribute('data-toggle-lock'));
+                    if (res && res.ok) {
                         UI.showToast('Đã cập nhật trạng thái tài khoản.', 'info');
+                        
                         renderUsersTab(container);
                     } else {
-                        UI.showToast(res.error || 'Không thể thay đổi trạng thái.', 'error');
+                        UI.showToast((res && res.error) || 'Không thể thay đổi trạng thái.', 'error');
                     }
                 });
             });
@@ -1339,17 +1477,18 @@
                 });
             }
             if (form) {
-                form.addEventListener('submit', function (e) {
+                form.addEventListener('submit', async function (e) {
                     e.preventDefault();
-                    const res = TechZoneStore.adminResetPassword(user.id, tempInput.value);
-                    if (!res.ok) {
+                    const res = await TechZoneStore.adminResetPassword(user.id, tempInput.value);
+                    if (!res || !res.ok) {
                         if (resultBox) {
-                            resultBox.innerHTML = '<div class="tz-alert tz-alert-error"><span>' + UI.escapeHtml(res.error) + '</span></div>';
+                            resultBox.innerHTML = '<div class="tz-alert tz-alert-error"><span>' + UI.escapeHtml((res && res.error) || 'Không thể cấp lại mật khẩu.') + '</span></div>';
                         }
                         return;
                     }
 
                     UI.showToast('Đã cấp lại & mã hóa mật khẩu mới cho ' + res.userEmail, 'success');
+                    
                     bodyEl.innerHTML =
                         '<div class="tz-alert tz-alert-success">' +
                         '  <i class="fa-solid fa-circle-check"></i>' +
@@ -1367,8 +1506,20 @@
                     const copyBtn = document.getElementById('btn-copy-issued-pwd');
                     if (copyBtn) {
                         copyBtn.addEventListener('click', function () {
-                            if (navigator.clipboard) {
-                                navigator.clipboard.writeText(res.tempPassword);
+                            const fallback = function () {
+                                const ta = document.createElement('textarea');
+                                ta.value = res.tempPassword;
+                                ta.style.position = 'fixed';
+                                ta.style.opacity = '0';
+                                document.body.appendChild(ta);
+                                ta.select();
+                                try { document.execCommand('copy'); } catch (e) { /* ignore */ }
+                                document.body.removeChild(ta);
+                            };
+                            if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                                navigator.clipboard.writeText(res.tempPassword).catch(fallback);
+                            } else {
+                                fallback();
                             }
                             UI.showToast('Đã sao chép mật khẩu tạm thời.', 'info');
                         });
@@ -1387,9 +1538,9 @@
         }
 
         // ==================== TAB 5: REAL REVIEWS & CONTACT TICKETS ====================
-        function renderFeedbackTab(container) {
+        async function renderFeedbackTab(container) {
             const reviews = TechZoneStore.getAllReviews();
-            const contacts = TechZoneStore.getContacts();
+            const contacts = await TechZoneStore.getContacts();
 
             const reviewsHtml = reviews.length === 0
                 ? '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text-muted);">Chưa có đánh giá thật nào từ khách hàng.</td></tr>'
@@ -1457,25 +1608,40 @@
                 '</section>';
 
             container.querySelectorAll('[data-del-review]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    TechZoneStore.deleteReview(btn.getAttribute('data-del-review'));
+                btn.addEventListener('click', async function () {
+                    const res = await TechZoneStore.deleteReview(btn.getAttribute('data-del-review'));
+                    if (res && !res.ok) {
+                        UI.showToast(res.error || 'Không thể xóa đánh giá.', 'error');
+                        return;
+                    }
                     UI.showToast('Đã xóa đánh giá.', 'info');
+                    
                     renderFeedbackTab(container);
                 });
             });
 
             container.querySelectorAll('[data-resolve-contact]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    TechZoneStore.updateContactStatus(btn.getAttribute('data-resolve-contact'), 'resolved');
+                btn.addEventListener('click', async function () {
+                    const res = await TechZoneStore.updateContactStatus(btn.getAttribute('data-resolve-contact'), 'resolved');
+                    if (res && !res.ok) {
+                        UI.showToast(res.error || 'Không thể cập nhật.', 'error');
+                        return;
+                    }
                     UI.showToast('Đã đánh dấu phiếu liên hệ hoàn tất.', 'success');
+                    
                     renderShell();
                 });
             });
 
             container.querySelectorAll('[data-del-contact]').forEach(function (btn) {
-                btn.addEventListener('click', function () {
-                    TechZoneStore.deleteContact(btn.getAttribute('data-del-contact'));
+                btn.addEventListener('click', async function () {
+                    const res = await TechZoneStore.deleteContact(btn.getAttribute('data-del-contact'));
+                    if (res && !res.ok) {
+                        UI.showToast(res.error || 'Không thể xóa.', 'error');
+                        return;
+                    }
                     UI.showToast('Đã xóa phiếu liên hệ.', 'info');
+                    
                     renderShell();
                 });
             });
@@ -1704,15 +1870,16 @@
             // Reset settings
             const resetBtn = document.getElementById('btn-reset-site-settings');
             if (resetBtn) {
-                resetBtn.addEventListener('click', function () {
+                resetBtn.addEventListener('click', async function () {
                     if (!window.confirm('Khôi phục toàn bộ cài đặt website, banner và thông tin ngân hàng về mặc định?')) return;
-                    const res = TechZoneStore.resetSiteSettings();
-                    if (!res.ok) {
-                        UI.showToast(res.error || 'Không thể khôi phục cài đặt.', 'error');
+                    const res = await TechZoneStore.resetSiteSettings();
+                    if (!res || !res.ok) {
+                        UI.showToast((res && res.error) || 'Không thể khôi phục cài đặt.', 'error');
                         return;
                     }
                     if (typeof UI.applySiteSettings === 'function') UI.applySiteSettings();
                     UI.showToast('Đã khôi phục cài đặt mặc định!', 'success');
+                    
                     renderShell();
                 });
             }
@@ -1720,9 +1887,9 @@
             // Save settings
             const form = document.getElementById('admin-site-settings-form');
             if (form) {
-                form.addEventListener('submit', function (e) {
+                form.addEventListener('submit', async function (e) {
                     e.preventDefault();
-                    const res = TechZoneStore.updateSiteSettings({
+                    const res = await TechZoneStore.updateSiteSettings({
                         siteName: document.getElementById('st-site-name').value,
                         siteTitleSuffix: document.getElementById('st-site-subtitle').value,
                         logoUrl: document.getElementById('st-logo-url').value,
@@ -1747,20 +1914,34 @@
                         accountNumber: document.getElementById('st-account-number').value,
                         accountName: document.getElementById('st-account-name').value
                     });
-                    if (!res.ok) {
-                        UI.showToast(res.error || 'Không thể lưu cài đặt.', 'error');
+                    if (!res || !res.ok) {
+                        UI.showToast((res && res.error) || 'Không thể lưu cài đặt.', 'error');
                         return;
                     }
                     if (typeof UI.applySiteSettings === 'function') UI.applySiteSettings();
                     UI.showToast('Đã lưu cài đặt Website & Ngân hàng thành công!', 'success');
+                    
                     renderShell();
                 });
             }
         }
 
-        renderShell();
+        await renderShell();
+        let lastAutoRefreshAt = Date.now();
+        function scheduleAutoRefreshOnFocus() {
+            if (document.hidden || document.querySelector('.tz-modal-backdrop.open')) return;
+            const now = Date.now();
+            if (now - lastAutoRefreshAt < 4000) return;
+            lastAutoRefreshAt = now;
+            if (activeTab === 'overview' || activeTab === 'products' || activeTab === 'orders') {
+                renderShell();
+            }
+        }
+        window.addEventListener('focus', scheduleAutoRefreshOnFocus);
+        document.addEventListener('visibilitychange', scheduleAutoRefreshOnFocus);
         UI.onSync(function () {
             if (!document.querySelector('.tz-modal-backdrop.open')) {
+                lastAutoRefreshAt = Date.now();
                 renderShell();
             }
         });

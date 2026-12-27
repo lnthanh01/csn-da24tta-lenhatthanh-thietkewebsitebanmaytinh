@@ -58,6 +58,40 @@
             .replace(/'/g, '&#39;');
     }
 
+    function normalizeSearchText(str) {
+        return String(str === undefined || str === null ? '' : str)
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .replace(/đ/g, 'd')
+            .replace(/Đ/g, 'D')
+            .toLowerCase()
+            .trim();
+    }
+
+    function sanitizeHtml(html) {
+        const raw = String(html || '');
+        if (!raw) return '';
+        try {
+            const doc = new DOMParser().parseFromString(raw, 'text/html');
+            const blockedTags = doc.querySelectorAll('script, iframe, object, embed, link, meta, style, base, form');
+            blockedTags.forEach(function (el) {
+                if (el.parentNode) el.parentNode.removeChild(el);
+            });
+            doc.body.querySelectorAll('*').forEach(function (el) {
+                Array.from(el.attributes).forEach(function (attr) {
+                    const name = attr.name.toLowerCase();
+                    const val = attr.value.trim().toLowerCase();
+                    if (name.indexOf('on') === 0 || (name === 'href' || name === 'src') && /^javascript:/i.test(val)) {
+                        el.removeAttribute(attr.name);
+                    }
+                });
+            });
+            return doc.body.innerHTML;
+        } catch (err) {
+            return escapeHtml(raw);
+        }
+    }
+
     // ==================== TOAST NOTIFICATION ====================
     function showToast(message, type) {
         let container = document.getElementById('toast-container');
@@ -149,19 +183,14 @@
                 menuWrap.classList.toggle('open');
                 trigger.setAttribute('aria-expanded', menuWrap.classList.contains('open') ? 'true' : 'false');
             });
-            document.addEventListener('click', function (e) {
-                if (!menuWrap.contains(e.target)) {
-                    menuWrap.classList.remove('open');
-                    trigger.setAttribute('aria-expanded', 'false');
-                }
-            });
         }
 
         if (logoutBtn) {
-            logoutBtn.addEventListener('click', function () {
-                TechZoneStore.logout();
+            logoutBtn.addEventListener('click', async function () {
+                await TechZoneStore.logout();
                 showToast('Đã đăng xuất khỏi tài khoản.', 'info');
                 renderHeaderUserAction();
+                updateCartBadge();
                 setTimeout(function () {
                     window.location.reload();
                 }, 400);
@@ -192,14 +221,9 @@
                 notifySyncListeners();
             }
         });
-        if (typeof BroadcastChannel === 'function') {
-            try {
-                const ch = new BroadcastChannel('techzone_sync_v1');
-                ch.addEventListener('message', function () {
-                    notifySyncListeners();
-                });
-            } catch (e) { /* ignore */ }
-        }
+        window.addEventListener('techzone:synced', function () {
+            notifySyncListeners();
+        });
     }
 
     function getSiteSettings() {
@@ -295,7 +319,16 @@
         const heroTag = document.querySelector('.hero-main-slide .hero-tag');
         if (heroTag) heroTag.textContent = s.heroTag;
         const heroTitle = document.querySelector('.hero-main-slide .hero-title');
-        if (heroTitle) heroTitle.textContent = s.heroTitle;
+        if (heroTitle) {
+            const defaultHeroTitle = (window.TechZoneStore && TechZoneStore.DEFAULT_SITE_SETTINGS)
+                ? TechZoneStore.DEFAULT_SITE_SETTINGS.heroTitle
+                : 'Đỉnh Cao Sức Mạnh PC & Laptop AI';
+            if (s.heroTitle === defaultHeroTitle) {
+                heroTitle.innerHTML = 'Đỉnh Cao Sức Mạnh <span>PC &amp; Laptop AI</span>';
+            } else {
+                heroTitle.textContent = s.heroTitle;
+            }
+        }
         const heroDesc = document.querySelector('.hero-main-slide .hero-desc');
         if (heroDesc) heroDesc.textContent = s.heroDesc;
 
@@ -372,8 +405,10 @@
             }
             const mapIframe = document.getElementById('store-map-iframe');
             const defaultAddr = window.TechZoneStore && TechZoneStore.DEFAULT_SITE_SETTINGS ? TechZoneStore.DEFAULT_SITE_SETTINGS.address : '';
-            if (mapIframe && s.address && s.address !== defaultAddr) {
-                mapIframe.src = 'https://maps.google.com/maps?q=' + encodeURIComponent(s.address) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
+            if (mapIframe && s.address) {
+                mapIframe.src = s.address === defaultAddr
+                    ? 'https://maps.google.com/maps?q=Nguyen%20Thien%20Thanh%20Tra%20Vinh&t=&z=15&ie=UTF8&iwloc=&output=embed'
+                    : 'https://maps.google.com/maps?q=' + encodeURIComponent(s.address) + '&t=&z=15&ie=UTF8&iwloc=&output=embed';
             }
             contactWrapper.querySelectorAll('.warranty-policy-box p').forEach(function (p) {
                 if (!p.dataset.origText) p.dataset.origText = p.textContent;
@@ -415,6 +450,16 @@
                 navMenu.classList.toggle('active');
             });
         }
+
+        document.addEventListener('click', function (e) {
+            document.querySelectorAll('.header-user-menu.open').forEach(function (menuWrap) {
+                if (!menuWrap.contains(e.target)) {
+                    menuWrap.classList.remove('open');
+                    const trig = menuWrap.querySelector('.user-menu-trigger');
+                    if (trig) trig.setAttribute('aria-expanded', 'false');
+                }
+            });
+        });
 
         applySiteSettings();
         renderHeaderUserAction();
@@ -526,21 +571,27 @@
     }
 
     // Delegate "Thêm vào giỏ" clicks on product cards
-    document.addEventListener('click', function (e) {
+    document.addEventListener('click', async function (e) {
         const btn = e.target.closest('[data-add-cart]');
         if (!btn || btn.disabled) return;
         const productId = btn.getAttribute('data-add-cart');
         if (!productId || !window.TechZoneStore) return;
 
-        const product = TechZoneStore.getProductById(productId);
-        const defaultConfig = product && product.configs && product.configs[0] ? product.configs[0].label : 'Tiêu chuẩn';
-        const res = TechZoneStore.addToCart(productId, defaultConfig, 1);
+        btn.disabled = true;
+        try {
+            const product = TechZoneStore.getProductById(productId);
+            const defaultConfig = product && product.configs && product.configs[0] ? product.configs[0].label : 'Tiêu chuẩn';
+            const res = await TechZoneStore.addToCart(productId, defaultConfig, 1);
 
-        if (res.ok) {
-            updateCartBadge();
-            showToast('Đã thêm "' + res.product.name + '" vào giỏ hàng!', 'success');
-        } else {
-            showToast(res.error || 'Không thể thêm vào giỏ hàng.', 'error');
+            if (res && res.ok) {
+                updateCartBadge();
+                const prodName = (res.product && res.product.name) || (product && product.name) || 'sản phẩm';
+                showToast('Đã thêm "' + prodName + '" vào giỏ hàng!', 'success');
+            } else {
+                showToast((res && res.error) || 'Không thể thêm vào giỏ hàng.', 'error');
+            }
+        } finally {
+            btn.disabled = false;
         }
     });
 
@@ -597,22 +648,40 @@
 
         let activeHomeCategory = 'all';
 
-        // 1. Countdown Flash Sale
+        // 1. Countdown Flash Sale (persisted deadline across reloads)
         const hoursEl = document.getElementById('timer-hours');
         const minsEl = document.getElementById('timer-minutes');
         const secsEl = document.getElementById('timer-seconds');
         if (hoursEl && minsEl && secsEl) {
-            let remainingSeconds = 8 * 3600 + 45 * 60 + 20;
-            setInterval(function () {
-                if (remainingSeconds <= 0) remainingSeconds = 8 * 3600 + 45 * 60 + 20;
-                remainingSeconds -= 1;
-                const h = Math.floor(remainingSeconds / 3600);
-                const m = Math.floor((remainingSeconds % 3600) / 60);
-                const s = remainingSeconds % 60;
+            const DURATION_MS = (8 * 3600 + 45 * 60 + 20) * 1000;
+            const END_KEY = 'techzone_flash_sale_end_v1';
+            let endTime = 0;
+            try {
+                endTime = parseInt(localStorage.getItem(END_KEY) || '0', 10);
+                if (!endTime || endTime <= Date.now()) {
+                    endTime = Date.now() + DURATION_MS;
+                    localStorage.setItem(END_KEY, String(endTime));
+                }
+            } catch (e) {
+                endTime = Date.now() + DURATION_MS;
+            }
+
+            function tickCountdown() {
+                let diffSec = Math.floor((endTime - Date.now()) / 1000);
+                if (diffSec <= 0) {
+                    endTime = Date.now() + DURATION_MS;
+                    try { localStorage.setItem(END_KEY, String(endTime)); } catch (e) { /* ignore */ }
+                    diffSec = Math.floor(DURATION_MS / 1000);
+                }
+                const h = Math.floor(diffSec / 3600);
+                const m = Math.floor((diffSec % 3600) / 60);
+                const s = diffSec % 60;
                 hoursEl.textContent = String(h).padStart(2, '0');
                 minsEl.textContent = String(m).padStart(2, '0');
                 secsEl.textContent = String(s).padStart(2, '0');
-            }, 1000);
+            }
+            tickCountdown();
+            setInterval(tickCountdown, 1000);
         }
 
         function renderFeatured(category) {
@@ -671,6 +740,10 @@
         const heroTitleEl = document.getElementById('listing-hero-title');
         const breadcrumbCurrentEl = document.getElementById('listing-breadcrumb-current');
         const subcatBarEl = document.getElementById('listing-subcat-bar');
+        const paginationEl = document.getElementById('products-pagination');
+        const PAGE_LIMIT = 12;
+        let currentPage = 1;
+        let requestSeq = 0;
 
         function resolveListingParams(rawCat, rawSub) {
             const tree = typeof CATEGORY_TREE !== 'undefined' ? CATEGORY_TREE : [];
@@ -709,8 +782,9 @@
         }
 
         function setRadioValue(name, value) {
-            const target = document.querySelector('input[name="' + name + '"][value="' + value + '"]');
-            if (target) target.checked = true;
+            document.querySelectorAll('input[name="' + name + '"]').forEach(function (el) {
+                if (el.value === value) el.checked = true;
+            });
         }
 
         function clearRadioGroup(name) {
@@ -729,7 +803,8 @@
         const initComp = params.get('component') || 'all';
         const initBrand = params.get('brand') || 'all';
         const initPrice = params.get('price') || 'all';
-        const initSearch = params.get('search') || '';
+        const initSearch = params.get('search') || params.get('q') || '';
+        currentPage = Math.max(1, parseInt(params.get('page'), 10) || 1);
 
         setRadioValue('filter-category', resolvedInit.cat);
         if (resolvedInit.sub) {
@@ -800,68 +875,115 @@
                     } else {
                         clearRadioGroup('filter-sub');
                     }
-                    applyFilters();
+                    applyFilters(1);
                 });
             });
         }
 
-        function matchPriceRange(price, range) {
-            if (range === 'under-15m') return price < 15000000;
-            if (range === '15m-25m') return price >= 15000000 && price <= 25000000;
-            if (range === '25m-40m') return price > 25000000 && price <= 40000000;
-            if (range === 'over-40m') return price > 40000000;
-            return true;
+        function renderPaginationBar(pagination) {
+            if (!paginationEl) return;
+            if (!pagination || pagination.total <= 0) {
+                paginationEl.innerHTML = '';
+                return;
+            }
+            const page = pagination.page || 1;
+            const totalPages = pagination.totalPages || 1;
+            const total = pagination.total || 0;
+            const limit = pagination.limit || PAGE_LIMIT;
+            const fromIdx = (page - 1) * limit + 1;
+            const toIdx = Math.min(total, page * limit);
+
+            if (totalPages <= 1) {
+                paginationEl.innerHTML =
+                    '<span class="pagination-meta">Hiển thị toàn bộ ' + total + ' sản phẩm phù hợp (Trang 1 / 1)</span>';
+                return;
+            }
+
+            const pagesToShow = [];
+            for (let p = 1; p <= totalPages; p++) {
+                if (p === 1 || p === totalPages || Math.abs(p - page) <= 1) {
+                    pagesToShow.push(p);
+                } else if (pagesToShow[pagesToShow.length - 1] !== '...') {
+                    pagesToShow.push('...');
+                }
+            }
+
+            const btnsHtml =
+                '<button type="button" class="page-btn" data-go-page="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '><i class="fa-solid fa-chevron-left"></i> Trước</button>' +
+                pagesToShow.map(function (item) {
+                    if (item === '...') {
+                        return '<span class="page-ellipsis">...</span>';
+                    }
+                    return '<button type="button" class="page-btn' + (item === page ? ' active' : '') + '" data-go-page="' + item + '">' + item + '</button>';
+                }).join('') +
+                '<button type="button" class="page-btn" data-go-page="' + (page + 1) + '"' + (page >= totalPages ? ' disabled' : '') + '>Sau <i class="fa-solid fa-chevron-right"></i></button>';
+
+            paginationEl.innerHTML =
+                '<span class="pagination-meta">Hiển thị ' + fromIdx + '–' + toIdx + ' / ' + total + ' sản phẩm &bull; Trang ' + page + '/' + totalPages + '</span>' +
+                '<div class="pagination-buttons">' + btnsHtml + '</div>';
+
+            paginationEl.querySelectorAll('[data-go-page]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    const target = parseInt(btn.getAttribute('data-go-page'), 10);
+                    if (!isNaN(target) && target >= 1 && target <= totalPages && target !== page) {
+                        applyFilters(target, true);
+                    }
+                });
+            });
         }
 
-        function applyFilters() {
-            const allProducts = window.TechZoneStore ? TechZoneStore.getProducts() : [];
+        async function applyFilters(targetPage, scrollToTop) {
+            if (typeof targetPage === 'number' && targetPage >= 1) {
+                currentPage = targetPage;
+            }
+            const mySeq = ++requestSeq;
             const selectedCat = getRadioValue('filter-category', 'all');
             const selectedSub = selectedCat === 'all' ? '' : getRadioValue('filter-sub', '');
             const selectedComp = getRadioValue('filter-component', 'all');
             const selectedBrand = getRadioValue('filter-brand', 'all');
             const selectedPrice = getRadioValue('filter-price', 'all');
-            const keyword = (searchInput ? searchInput.value : '').trim().toLowerCase();
+            const rawKeyword = searchInput ? searchInput.value.trim() : '';
             const sortBy = sortSelect ? sortSelect.value : 'default';
 
             updateHeading(selectedCat, selectedSub);
             renderSubcatQuickBar(selectedCat, selectedSub);
 
-            let filtered = allProducts.filter(function (item) {
-                if (selectedCat !== 'all' && item.category !== selectedCat) return false;
-                if (selectedSub && item.subCategory !== selectedSub) return false;
-                if (selectedComp !== 'all' && (!item.components || item.components.indexOf(selectedComp) === -1)) return false;
-                if (selectedBrand !== 'all' && String(item.brand).toLowerCase() !== selectedBrand.toLowerCase()) return false;
-                if (!matchPriceRange(item.price, selectedPrice)) return false;
-
-                if (keyword) {
-                    const haystack = (
-                        item.name + ' ' +
-                        item.sku + ' ' +
-                        item.brand + ' ' +
-                        item.specsSummary + ' ' +
-                        Object.values(item.specs || {}).join(' ')
-                    ).toLowerCase();
-                    if (haystack.indexOf(keyword) === -1) return false;
-                }
-                return true;
-            });
-
-            if (sortBy === 'price-asc') {
-                filtered = filtered.slice().sort(function (a, b) { return a.price - b.price; });
-            } else if (sortBy === 'price-desc') {
-                filtered = filtered.slice().sort(function (a, b) { return b.price - a.price; });
-            } else if (sortBy === 'rating-desc') {
-                filtered = filtered.slice().sort(function (a, b) {
-                    if (b.rating !== a.rating) return b.rating - a.rating;
-                    return b.reviewCount - a.reviewCount;
-                });
+            if (countDisplay) {
+                countDisplay.textContent = 'Đang lọc sản phẩm...';
             }
+
+            const queryRes = (window.TechZoneStore && typeof TechZoneStore.queryProducts === 'function')
+                ? await TechZoneStore.queryProducts({
+                    category: selectedCat,
+                    sub: selectedSub,
+                    component: selectedComp,
+                    brand: selectedBrand,
+                    price: selectedPrice,
+                    q: rawKeyword,
+                    sort: sortBy,
+                    page: currentPage,
+                    limit: PAGE_LIMIT
+                })
+                : { ok: true, products: [], pagination: { page: 1, limit: PAGE_LIMIT, total: 0, totalPages: 1, totalAll: 0 } };
+
+            if (mySeq !== requestSeq) return; // Bỏ qua phản hồi cũ hơn
+
+            const items = Array.isArray(queryRes.products) ? queryRes.products : [];
+            const pag = queryRes.pagination || {
+                page: 1,
+                limit: PAGE_LIMIT,
+                total: items.length,
+                totalPages: 1,
+                totalAll: items.length
+            };
+            currentPage = pag.page || 1;
 
             if (countDisplay) {
-                countDisplay.textContent = 'Hiển thị ' + filtered.length + ' / ' + allProducts.length + ' sản phẩm';
+                const totalAll = pag.totalAll || pag.total;
+                countDisplay.textContent = 'Tìm thấy ' + pag.total + ' / ' + totalAll + ' sản phẩm';
             }
 
-            if (filtered.length === 0) {
+            if (items.length === 0) {
                 listingContainer.innerHTML =
                     '<div class="empty-products-box">' +
                     '  <div class="empty-icon"><i class="fa-solid fa-box-open"></i></div>' +
@@ -873,8 +995,17 @@
                     '</div>';
                 const emptyResetBtn = document.getElementById('btn-empty-reset');
                 if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllFilters);
+                if (paginationEl) paginationEl.innerHTML = '';
             } else {
-                listingContainer.innerHTML = filtered.map(renderProductCard).join('');
+                listingContainer.innerHTML = items.map(renderProductCard).join('');
+                renderPaginationBar(pag);
+            }
+
+            if (scrollToTop) {
+                const toolbar = document.querySelector('.product-toolbar');
+                if (toolbar && toolbar.scrollIntoView) {
+                    toolbar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
             }
         }
 
@@ -886,18 +1017,25 @@
             setRadioValue('filter-price', 'all');
             if (searchInput) searchInput.value = '';
             if (sortSelect) sortSelect.value = 'default';
+            currentPage = 1;
             try {
                 window.history.replaceState(null, '', getListingUrl(''));
             } catch (e) {
                 // Ignore on file:// URLs
             }
-            applyFilters();
+            applyFilters(1);
         }
 
         document.querySelectorAll('input[name="filter-category"]').forEach(function (radio) {
             radio.addEventListener('change', function () {
                 clearRadioGroup('filter-sub');
-                applyFilters();
+                applyFilters(1);
+            });
+            radio.addEventListener('click', function () {
+                if (getRadioValue('filter-sub', '') !== '') {
+                    clearRadioGroup('filter-sub');
+                    applyFilters(1);
+                }
             });
         });
 
@@ -908,22 +1046,28 @@
                     const parentCat = treeGroup.getAttribute('data-tree-cat');
                     if (parentCat) setRadioValue('filter-category', parentCat);
                 }
-                applyFilters();
+                applyFilters(1);
             });
         });
 
         document.querySelectorAll(
             'input[name="filter-component"], input[name="filter-brand"], input[name="filter-price"]'
         ).forEach(function (radio) {
-            radio.addEventListener('change', applyFilters);
+            radio.addEventListener('change', function () { applyFilters(1); });
         });
 
-        if (searchInput) searchInput.addEventListener('input', applyFilters);
-        if (sortSelect) sortSelect.addEventListener('change', applyFilters);
+        if (searchInput) {
+            let searchTimer = null;
+            searchInput.addEventListener('input', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () { applyFilters(1); }, 220);
+            });
+        }
+        if (sortSelect) sortSelect.addEventListener('change', function () { applyFilters(1); });
         if (resetBtn) resetBtn.addEventListener('click', resetAllFilters);
 
-        applyFilters();
-        onSync(applyFilters);
+        applyFilters(currentPage);
+        onSync(function () { applyFilters(currentPage); });
     }
 
     // ==================== TRANG CHI TIẾT SẢN PHẨM (CHI-TIET.HTML) ====================
@@ -936,7 +1080,18 @@
 
         const params = new URLSearchParams(window.location.search);
         const productId = params.get('id') || allProducts[0].id;
-        const product = allProducts.find(function (p) { return p.id === productId; }) || allProducts[0];
+        let product = allProducts.find(function (p) { return p.id === productId; }) || allProducts[0];
+
+        const configTitleEl = document.getElementById('detail-config-title');
+        if (configTitleEl) {
+            if (product.category === 'phu-kien') {
+                configTitleEl.textContent = 'Chọn phiên bản / màu sắc tùy chọn:';
+            } else if (product.category === 'linh-kien') {
+                configTitleEl.textContent = 'Chọn phiên bản / dung lượng tùy chọn:';
+            } else {
+                configTitleEl.textContent = 'Chọn phiên bản CPU, RAM, bộ nhớ / tùy chọn:';
+            }
+        }
 
         const siteName = getSiteSettings().siteName || 'T-ZONE';
         document.documentElement.dataset.origTitle = product.name + ' - T-ZONE';
@@ -1099,9 +1254,9 @@
             }).join('');
         }
 
-        // Description
+        // Description (sanitized)
         const descEl = document.getElementById('detail-desc-content');
-        if (descEl) descEl.innerHTML = product.description || '';
+        if (descEl) descEl.innerHTML = sanitizeHtml(product.description || '');
 
         // Quantity & Buy / Add to cart
         const qtyInput = document.getElementById('detail-qty-input');
@@ -1140,32 +1295,43 @@
                 });
             }
             if (btnAddCart) {
-                btnAddCart.addEventListener('click', function () {
+                btnAddCart.addEventListener('click', async function () {
                     const qty = parseInt(qtyInput ? qtyInput.value : '1', 10) || 1;
-                    const res = TechZoneStore.addToCart(product.id, selectedConfig.label, qty);
-                    if (res.ok) {
-                        updateCartBadge();
-                        showToast('Đã thêm ' + qty + 'x "' + product.name + '" vào giỏ hàng!', 'success');
-                    } else {
-                        showToast(res.error || 'Không thể thêm vào giỏ.', 'error');
+                    btnAddCart.disabled = true;
+                    try {
+                        const res = await TechZoneStore.addToCart(product.id, selectedConfig.label, qty);
+                        if (res && res.ok) {
+                            updateCartBadge();
+                            showToast('Đã thêm ' + qty + 'x "' + product.name + '" vào giỏ hàng!', 'success');
+                        } else {
+                            showToast((res && res.error) || 'Không thể thêm vào giỏ.', 'error');
+                        }
+                    } finally {
+                        btnAddCart.disabled = false;
                     }
                 });
             }
             if (btnBuyNow) {
-                btnBuyNow.addEventListener('click', function () {
+                btnBuyNow.addEventListener('click', async function () {
                     const qty = parseInt(qtyInput ? qtyInput.value : '1', 10) || 1;
-                    const res = TechZoneStore.addToCart(product.id, selectedConfig.label, qty);
-                    if (res.ok) {
-                        window.location.href = getPageUrl('gio-hang.html');
-                    } else {
-                        showToast(res.error || 'Không thể mua sản phẩm.', 'error');
+                    btnBuyNow.disabled = true;
+                    try {
+                        const res = await TechZoneStore.addToCart(product.id, selectedConfig.label, qty);
+                        if (res && res.ok) {
+                            window.location.href = getPageUrl('gio-hang.html');
+                        } else {
+                            showToast((res && res.error) || 'Không thể mua sản phẩm.', 'error');
+                            btnBuyNow.disabled = false;
+                        }
+                    } catch (err) {
+                        btnBuyNow.disabled = false;
                     }
                 });
             }
         }
 
         // ==================== REAL USER REVIEWS ON PRODUCT DETAIL ====================
-        function renderProductReviewsSection() {
+        async function renderProductReviewsSection() {
             const summaryBox = document.getElementById('detail-reviews-summary');
             const formBox = document.getElementById('detail-review-form-box');
             const listBox = document.getElementById('detail-reviews-container');
@@ -1206,7 +1372,7 @@
                     formBox.innerHTML =
                         '<div class="review-gate-notice">' +
                         '  <div>' +
-                        '    <h4><i class="fa-solid fa-shield-check"></i> Chính sách xem &amp; gửi đánh giá tại ' + escapeHtml(siteName) + '</h4>' +
+                        '    <h4><i class="fa-solid fa-shield-halved"></i> Chính sách xem &amp; gửi đánh giá tại ' + escapeHtml(siteName) + '</h4>' +
                         '    <p>Mọi khách hàng (kể cả chưa mua hoặc chưa đăng nhập) đều xem được toàn bộ đánh giá sản phẩm ở trên. Để gửi nhận xét mới, vui lòng đăng nhập bằng tài khoản đã mua sản phẩm này.</p>' +
                         '  </div>' +
                         '  <a href="' + getPageUrl('dang-nhap.html?redirect=' + redirectTarget) + '" class="btn btn-primary" style="padding:10px 18px;font-size:13.5px;">' +
@@ -1215,9 +1381,9 @@
                         '</div>';
                 } else {
                     const siteName = getSiteSettings().siteName || 'T-ZONE';
-                    const check = TechZoneStore.canUserReviewProduct(currentUser.id, product.id);
-                    if (!check.eligible) {
-                        const msg = check.reason === 'admin-cannot-review'
+                    const check = await TechZoneStore.canUserReviewProduct(currentUser.id, product.id);
+                    if (!check || !check.eligible) {
+                        const msg = check && check.reason === 'admin-cannot-review'
                             ? 'Tài khoản Quản trị viên xem được toàn bộ đánh giá nhưng không được tự gửi đánh giá sản phẩm để đảm bảo tính khách quan.'
                             : 'Bạn có thể xem toàn bộ đánh giá từ người mua ở trên. Để gửi nhận xét cho sản phẩm này, hãy đặt mua sản phẩm tại ' + siteName + '.';
                         formBox.innerHTML =
@@ -1270,16 +1436,16 @@
 
                         const reviewForm = document.getElementById('product-review-form');
                         if (reviewForm) {
-                            reviewForm.addEventListener('submit', function (ev) {
+                            reviewForm.addEventListener('submit', async function (ev) {
                                 ev.preventDefault();
                                 const commentEl = document.getElementById('detail-review-comment');
-                                const res = TechZoneStore.submitProductReview(product.id, selectedStars, commentEl ? commentEl.value : '');
-                                if (res.ok) {
+                                const res = await TechZoneStore.submitProductReview(product.id, selectedStars, commentEl ? commentEl.value : '');
+                                if (res && res.ok) {
                                     showToast(res.updated ? 'Đã cập nhật đánh giá của bạn!' : 'Cảm ơn bạn đã gửi đánh giá thật!', 'success');
                                     refreshDetailRatingHeader();
                                     renderProductReviewsSection();
                                 } else {
-                                    showToast(res.error || 'Không thể gửi đánh giá.', 'error');
+                                    showToast((res && res.error) || 'Không thể gửi đánh giá.', 'error');
                                 }
                             });
                         }
@@ -1339,6 +1505,26 @@
         renderDetailRelated();
 
         onSync(function () {
+            const fresh = TechZoneStore.getProductById(product.id);
+            if (fresh) {
+                product = fresh;
+                if (nameEl) nameEl.textContent = product.name;
+                if (brandEl) brandEl.textContent = product.brand;
+                if (skuEl) skuEl.textContent = product.sku;
+                if (stockEl) {
+                    if (product.stock <= 0) {
+                        stockEl.className = 'detail-stock-status out-of-stock';
+                        stockEl.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Tạm hết hàng';
+                    } else if (product.stock <= 5) {
+                        stockEl.className = 'detail-stock-status low-stock';
+                        stockEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Sắp hết hàng (chỉ còn ' + product.stock + ' sản phẩm)';
+                    } else {
+                        stockEl.className = 'detail-stock-status';
+                        stockEl.innerHTML = '<i class="fa-solid fa-circle-check"></i> Còn hàng (' + product.stock + ' sản phẩm sẵn sàng giao)';
+                    }
+                }
+                updatePriceDisplay();
+            }
             refreshDetailRatingHeader();
             renderProductReviewsSection();
             renderDetailRelated();
@@ -1354,6 +1540,8 @@
         formatVND: formatVND,
         formatDateVN: formatDateVN,
         escapeHtml: escapeHtml,
+        normalizeSearchText: normalizeSearchText,
+        sanitizeHtml: sanitizeHtml,
         showToast: showToast,
         updateCartBadge: updateCartBadge,
         renderHeaderUserAction: renderHeaderUserAction,
@@ -1363,7 +1551,10 @@
     };
 
     // ==================== BOOTSTRAP ====================
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded', async function () {
+        if (window.TechZoneApiReady) {
+            try { await window.TechZoneApiReady; } catch (e) { /* ignore */ }
+        }
         initGlobalUI();
         initCrossTabSync();
         initHomePage();
